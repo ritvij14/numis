@@ -1,4 +1,4 @@
-import { matchContextualPhrase } from "../src/patterns/contextualPhrases";
+import { matchContextualPhrase } from "../../src/patterns/contextualPhrases";
 
 describe("ReDoS regression — contextualPhrases", () => {
   test("\"dollar 1 \" * 2000 fails fast \u003c100ms", () => {

@@ -2,22 +2,22 @@ import { describe, test, expect, beforeAll } from "@jest/globals";
 import { performance } from "perf_hooks";
 
 // Pattern matchers
-import { matchContextualPhrase } from "../src/patterns/contextualPhrases";
+import { matchContextualPhrase } from "../../src/patterns/contextualPhrases";
 import {
   matchFractionalWordedNumber,
   matchWordedNumber,
-} from "../src/patterns/wordedNumbers";
-import { matchNumericWordCombo } from "../src/patterns/numericWordCombos";
-import { matchSlangTerm } from "../src/patterns/slangTerms";
-import { matchSymbol } from "../src/patterns/symbols";
-import { matchRegionalFormat } from "../src/patterns/regionalFormats";
-import { matchAbbreviation } from "../src/patterns/abbreviations";
-import { matchNumberWithSeparators } from "../src/patterns/numbersWithSeparators";
-import { matchPlainNumber } from "../src/patterns/plainNumbers";
-import { matchMinorUnitOnly } from "../src/patterns/minorUnitsOnly";
-import { matchRange, matchComparisonOperator } from "../src/patterns/ranges";
-import { detectNegative } from "../src/patterns/negativeNumbers";
-import { RegexPipeline } from "../src/regexPipeline";
+} from "../../src/patterns/wordedNumbers";
+import { matchNumericWordCombo } from "../../src/patterns/numericWordCombos";
+import { matchSlangTerm } from "../../src/patterns/slangTerms";
+import { matchSymbol } from "../../src/patterns/symbols";
+import { matchRegionalFormat } from "../../src/patterns/regionalFormats";
+import { matchAbbreviation } from "../../src/patterns/abbreviations";
+import { matchNumberWithSeparators } from "../../src/patterns/numbersWithSeparators";
+import { matchPlainNumber } from "../../src/patterns/plainNumbers";
+import { matchMinorUnitOnly } from "../../src/patterns/minorUnitsOnly";
+import { matchRange, matchComparisonOperator } from "../../src/patterns/ranges";
+import { detectNegative } from "../../src/patterns/negativeNumbers";
+import { RegexPipeline } from "../../src/regexPipeline";
 
 jest.setTimeout(5000);
 

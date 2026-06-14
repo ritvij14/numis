@@ -10,7 +10,7 @@
  *
  * Outputs: test/fixtures/worldCurrencies.json
  *
- * Run:  node scripts/generateCurrencyFixtures.cjs
+ * Run:  node scripts/generate-currency-fixtures.cjs
  */
 
 const currencyCodes = require("currency-codes");

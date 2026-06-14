@@ -6,96 +6,94 @@
 
 ```
 ├── .agents
-│   ├── skills
-│   ├── config.toml
-│   ├── generate-codex-config.sh
-│   ├── hooks.json
-│   ├── mcp.json
-│   └── session-changed
-├── .claude
-│   ├── skills -> ../.agents/skills
-│   ├── settings.json -> ../.agents/hooks.json
-│   └── settings.local.json
-├── .codex
-│   ├── skills -> ../.agents/skills
-│   ├── config.toml -> ../.agents/config.toml
-│   └── hooks.json -> ../.agents/hooks.json
-├── .github
-│   └── workflows
-├── .scripts
-│   └── update_structure.sh
-├── .taskmaster
-│   ├── docs
-│   ├── reports
-│   ├── tasks
-│   ├── templates
-│   ├── CLAUDE.md
-│   ├── config.json
-│   └── state.json
-├── demo
-│   ├── public
-│   ├── scripts
-│   ├── src
-│   ├── .DS_Store
-│   ├── index.html
-│   ├── main.js
-│   ├── package-lock.json
-│   ├── package.json
-│   ├── postcss.config.mjs
-│   ├── README.md
-│   ├── style.css
-│   ├── tailwind.config.js
-│   └── vite.config.mjs
-├── docs
-│   ├── features
-│   └── infra
-├── scripts
-│   ├── generate-tree.sh
-│   ├── generateCurrencyFixtures.cjs
-│   └── on-session-stop.sh
-├── src
-│   ├── patterns
-│   ├── types
-│   ├── .DS_Store
-│   ├── currencyData.ts
-│   ├── currencyMapBuilder.ts
-│   ├── errors.ts
-│   ├── index.ts
-│   ├── parseAll.ts
-│   ├── parseMoney.ts
-│   ├── regexPipeline.ts
-│   └── types.ts
-├── test
-│   ├── patterns
-│   ├── .DS_Store
-│   ├── compare.test.ts
-│   ├── currencyData.test.ts
-│   ├── decimalMagnitude.test.ts
-│   ├── defaultCurrency.test.ts
-│   ├── errors.test.ts
-│   ├── examplePrompts.test.ts
-│   ├── lazyInit.test.ts
-│   ├── parseAll.range.test.ts
-│   ├── parseAll.test.ts
-│   ├── parseMoney.range.test.ts
-│   ├── parseMoney.test.ts
-│   ├── property.test.ts
-│   ├── regexPipeline.test.ts
-│   ├── test_cents_only.test.ts
-│   └── uncommonCurrencies.test.ts
-├── .DS_Store
-├── .gitignore
-├── .mcp.json -> .agents/mcp.json
+  ├── config.toml
+  ├── generate-codex-config.sh
+  ├── hooks.json
+  ├── mcp.json
 ├── AGENTS.md
+  ├── skills
+├── .claude
 ├── CLAUDE.md
+  ├── settings.json
+  ├── skills
+├── .codex
+  ├── config.toml
+  ├── hooks.json
+  ├── skills
+├── demo
+  ├── index.html
+  ├── main.js
+  ├── package.json
+  ├── package-lock.json
+  ├── postcss.config.mjs
+  ├── public
+  ├── README.md
+  ├── scripts
+  ├── src
+  ├── style.css
+  ├── vite.config.mjs
+├── docs
+  ├── features
+  ├── infra
 ├── eslint.config.cjs
+├── .github
+  ├── dependabot.yml
+  ├── workflows
+├── .gitignore
 ├── jest.config.js
-├── package-lock.json
+├── LICENSE
+├── .mcp.json
 ├── package.json
+├── package-lock.json
 ├── README.md
 ├── rollup.config.js
+├── .scripts
+├── scripts
+  ├── generate-currency-fixtures.cjs
+  ├── generate-tree.sh
+  ├── on-session-stop.sh
+  ├── redos-scanner.cjs
+  ├── update_structure.sh
+├── src
+  ├── currencyData.ts
+  ├── currencyMapBuilder.ts
+  ├── errors.ts
+  ├── index.ts
+  ├── parseAll.ts
+  ├── parseMoney.ts
+  ├── patterns
+  ├── regexPipeline.ts
+  ├── types
+  ├── types.ts
+├── .taskmaster
+  ├── CLAUDE.md
+  ├── config.json
+  ├── docs
+  ├── state.json
+  ├── tasks
+  ├── templates
+├── test
+  ├── centsOnly.test.ts
+  ├── compare.test.ts
+  ├── currencyData.test.ts
+  ├── decimalMagnitude.test.ts
+  ├── defaultCurrency.test.ts
+  ├── errors.test.ts
+  ├── examplePrompts.test.ts
+  ├── lazyInit.test.ts
+  ├── parseAll.audit.test.ts
+  ├── parseAllRange.test.ts
+  ├── parseAll.test.ts
+  ├── parseMoneyRange.test.ts
+  ├── parseMoney.test.ts
+  ├── patterns
+  ├── property.test.ts
+  ├── redos
+  ├── regexPipeline.test.ts
+  ├── regression
+  ├── uncommonCurrencies.test.ts
 ├── tsconfig.cjs.json
-└── tsconfig.json
+├── tsconfig.json
 ```
 
 ---
