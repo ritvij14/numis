@@ -325,8 +325,8 @@ npm test -- --testPathPattern="patterns/symbols"
 
 **Integration tests for ranges:**
 - `test/patterns/ranges.test.ts` — Unit tests for range pattern, including validation errors (min > max, same values, currency mismatches, overflow checks)
-- `test/parseMoney.range.test.ts` — Integration tests for parseMoney() with range inputs (isRange flag, min/max values, currency detection, defaultCurrency option)
-- `test/parseAll.range.test.ts` — Integration tests for parseAll() with range inputs (start/end indices, multiple ranges, mixed with single values)
+- `test/parseMoneyRange.test.ts` — Integration tests for parseMoney() with range inputs (isRange flag, min/max values, currency detection, defaultCurrency option)
+- `test/parseAllRange.test.ts` — Integration tests for parseAll() with range inputs (start/end indices, multiple ranges, mixed with single values)
 
 ---
 

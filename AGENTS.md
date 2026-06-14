@@ -81,7 +81,7 @@
 │   └── infra
 ├── scripts
 │   ├── generate-tree.sh
-│   ├── generateCurrencyFixtures.cjs
+│   ├── generate-currency-fixtures.cjs
 │   └── on-session-stop.sh
 ├── src
 │   ├── patterns
@@ -105,13 +105,13 @@
 │   ├── errors.test.ts
 │   ├── examplePrompts.test.ts
 │   ├── lazyInit.test.ts
-│   ├── parseAll.range.test.ts
+│   ├── parseAllRange.test.ts
 │   ├── parseAll.test.ts
-│   ├── parseMoney.range.test.ts
+│   ├── parseMoneyRange.test.ts
 │   ├── parseMoney.test.ts
 │   ├── property.test.ts
 │   ├── regexPipeline.test.ts
-│   ├── test_cents_only.test.ts
+│   ├── centsOnly.test.ts
 │   └── uncommonCurrencies.test.ts
 ├── .DS_Store
 ├── .gitignore
@@ -158,7 +158,7 @@
 
 ### Naming
 
-- Files: kebab-case (e.g., `currencyData.ts`, `regexPipeline.ts`)
+- Files: camelCase module names, `.test.ts` for Jest tests (e.g., `currencyData.ts`, `regexPipeline.ts`)
 - Classes: PascalCase (e.g., `RegexPipeline`, `MoneyParseError`)
 - Functions: camelCase (e.g., `parseMoney()`, `matchSymbol()`)
 

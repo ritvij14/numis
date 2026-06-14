@@ -1,6 +1,6 @@
-import { RegexPipeline } from "../src/regexPipeline";
-import { parseAll } from "../src/parseAll";
-import { MoneyParseError } from "../src/errors";
+import { RegexPipeline } from "../../src/regexPipeline";
+import { parseAll } from "../../src/parseAll";
+import { MoneyParseError } from "../../src/errors";
 
 describe("ReDoS input cap", () => {
   test("throws MoneyParseError for inputs exceeding 5000 chars in RegexPipeline.run()", () => {

@@ -1,7 +1,7 @@
 import { describe, test, expect } from "@jest/globals";
 import { performance } from "perf_hooks";
-import { matchWordedNumber } from "../src/patterns/wordedNumbers";
-import { RegexPipeline } from "../src/regexPipeline";
+import { matchWordedNumber } from "../../src/patterns/wordedNumbers";
+import { RegexPipeline } from "../../src/regexPipeline";
 
 describe("ReDoS regression: wordedNumbers tokenization-first", () => {
   test("matchWordedNumber on 5k repeated 'one' words fast", () => {
