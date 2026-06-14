@@ -95,14 +95,13 @@ describe("Tier 2 — Uncommon Symbols", () => {
       },
     ]),
 
-    // ── Name-mapping failures ──
+    // ── Name-mapping (was failures, now fixed) ──
     buildCurrencyFixture("BBD", "Barbados Dollar", undefined, 2, [
       {
         input: "100 barbadian dollar",
         expectedAmount: 100,
         expectedCurrency: "BBD",
         description: "parses adjectival form 'barbadian'",
-        skip: "Blocked: adjectival form 'barbadian' not in name-to-code map (dataset says 'Barbados')",
       },
     ], false, { isoBefore: true, isoDecimal: true }),
 
@@ -112,7 +111,6 @@ describe("Tier 2 — Uncommon Symbols", () => {
         expectedAmount: 100,
         expectedCurrency: "NAD",
         description: "parses adjectival form 'namibian'",
-        skip: "Blocked: adjectival form 'namibian' not in name-to-code map (dataset says 'Namibia')",
       },
     ]),
 
@@ -122,7 +120,6 @@ describe("Tier 2 — Uncommon Symbols", () => {
         expectedAmount: 1000,
         expectedCurrency: "UZS",
         description: "parses adjectival form 'uzbekistani som'",
-        skip: "Blocked: adjectival form 'uzbekistani' not in name-to-code map; 'som' maps to KGS",
       },
     ]),
 
