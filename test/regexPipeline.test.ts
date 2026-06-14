@@ -145,6 +145,78 @@ describe("RegexPipeline", () => {
     });
   });
 
+  describe("Additional currency symbols from CURRENCY_SYMBOL_MAP", () => {
+    test("detects Turkish Lira symbol ₺", () => {
+      const pipeline = RegexPipeline.default();
+      const result = pipeline.run("Price: ₺100");
+      expect(result.currency).toBe("TRY");
+      expect(result.amount).toBe(100);
+    });
+
+    test("detects Polish Zloty symbol zł", () => {
+      const pipeline = RegexPipeline.default();
+      const result = pipeline.run("Cost: zł50");
+      expect(result.currency).toBe("PLN");
+      expect(result.amount).toBe(50);
+    });
+
+    test("detects Indonesian Rupiah symbol Rp", () => {
+      const pipeline = RegexPipeline.default();
+      const result = pipeline.run("Price: Rp1000");
+      expect(result.currency).toBe("IDR");
+      expect(result.amount).toBe(1000);
+    });
+
+    test("detects Malaysian Ringgit symbol RM", () => {
+      const pipeline = RegexPipeline.default();
+      const result = pipeline.run("Cost: RM100");
+      expect(result.currency).toBe("MYR");
+      expect(result.amount).toBe(100);
+    });
+
+    test("detects Philippine Peso symbol ₱", () => {
+      const pipeline = RegexPipeline.default();
+      const result = pipeline.run("Price: ₱500");
+      expect(result.currency).toBe("PHP");
+      expect(result.amount).toBe(500);
+    });
+
+    test("detects Vietnamese Dong symbol ₫", () => {
+      const pipeline = RegexPipeline.default();
+      const result = pipeline.run("Cost: ₫10000");
+      expect(result.currency).toBe("VND");
+      expect(result.amount).toBe(10000);
+    });
+
+    test("detects South African Rand symbol R", () => {
+      const pipeline = RegexPipeline.default();
+      const result = pipeline.run("Price: R200");
+      expect(result.currency).toBe("ZAR");
+      expect(result.amount).toBe(200);
+    });
+
+    test("detects Czech Koruna symbol Kč", () => {
+      const pipeline = RegexPipeline.default();
+      const result = pipeline.run("Cost: Kč500");
+      expect(result.currency).toBe("CZK");
+      expect(result.amount).toBe(500);
+    });
+
+    test("detects Hungarian Forint symbol Ft", () => {
+      const pipeline = RegexPipeline.default();
+      const result = pipeline.run("Price: Ft1000");
+      expect(result.currency).toBe("HUF");
+      expect(result.amount).toBe(1000);
+    });
+
+    test("detects Israeli Shekel symbol ₪", () => {
+      const pipeline = RegexPipeline.default();
+      const result = pipeline.run("Cost: ₪50");
+      expect(result.currency).toBe("ILS");
+      expect(result.amount).toBe(50);
+    });
+  });
+
   describe("Regional Format Integration", () => {
     describe("European format (period thousands, comma decimal)", () => {
       test("should parse '1.234,56 €' correctly", () => {

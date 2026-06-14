@@ -169,32 +169,48 @@ import { matchRegionalFormat } from "./patterns/regionalFormats";
 import { detectNegative } from "./patterns/negativeNumbers";
 import { matchMinorUnitOnly } from "./patterns/minorUnitsOnly";
 import { matchComparisonOperator, matchRange, rangeSeparatorRegex } from "./patterns/ranges";
+import { CURRENCY_SYMBOL_MAP } from "./patterns/symbols";
 
 // ---------------------------------------------------------------------------
 // Currency helpers
 // ---------------------------------------------------------------------------
-/**
- * Minimal lookup table for common currency symbols → ISO-4217 code.
- * Note: ambiguous symbols (e.g., "$") are mapped to the symbol itself; the
- *       downstream pipeline can disambiguate once more context is available.
- */
-const SYMBOL_TO_CODE: Record<string, string> = {
-  $: "USD", // Could be other dollar currencies, but USD is most common.
-  "€": "EUR",
-  "£": "GBP",
-  "¥": "JPY", // ¥ is shared by JPY & CNY – default to JPY.
-  "₹": "INR",
-  "₽": "RUB",
-  "₩": "KRW",
-  "฿": "THB",
-};
+// ---------------------------------------------------------------------------
+// Currency helpers — built from comprehensive CURRENCY_SYMBOL_MAP
+// ---------------------------------------------------------------------------
 
-// Build a character class for the known symbols – escape where needed.
-const SYMBOL_REGEX = new RegExp(
-  `[${Object.keys(SYMBOL_TO_CODE)
-    .map((s) => `\\${s}`) // escape metacharacters
-    .join("")}]`
-);
+/**
+ * Build a fast single-code lookup from CURRENCY_SYMBOL_MAP.
+ * For ambiguous symbols (e.g., "$" → multiple codes), the first code is the default.
+ */
+const symbolToSingleCode: Record<string, string> = {};
+for (const [symbol, codes] of Object.entries(CURRENCY_SYMBOL_MAP)) {
+  if (codes.length > 0) {
+    symbolToSingleCode[symbol] = codes[0];
+  }
+}
+
+/**
+ * Regex that matches any currency symbol from CURRENCY_SYMBOL_MAP.
+ * Keys are sorted by length descending so longer symbols match first (e.g., "US$" before "$").
+ * Multi-char symbols use alternation; single-char symbols use a character class.
+ */
+const SYMBOL_REGEX = (() => {
+  const keys = Object.keys(CURRENCY_SYMBOL_MAP);
+  const sorted = keys.sort((a, b) => b.length - a.length);
+
+  const parts = sorted.map((s) => {
+    const esc = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Add word-boundary guards for alphabetic-only symbols
+    // so they don't false-match inside English words
+    // (e.g., "LL" in "dollars", "BD" in "aboard")
+    if (/^[a-zA-Z]+$/.test(s)) {
+      return `(?<![a-zA-Z])${esc}(?![a-zA-Z])`;
+    }
+    return esc;
+  });
+
+  return new RegExp(parts.join('|'));
+})();
 
 // ---------------------------------------------------------------------------
 // Numeric helpers (suffix multipliers)
@@ -267,7 +283,7 @@ const currencyDetectionStep: PipelineStep = (input, ctx) => {
   const symbolMatch = SYMBOL_REGEX.exec(input);
   if (symbolMatch) {
     const detected = symbolMatch[0];
-    out.currency = SYMBOL_TO_CODE[detected] ?? detected;
+    out.currency = symbolToSingleCode[detected] ?? detected;
     return out;
   }
 
