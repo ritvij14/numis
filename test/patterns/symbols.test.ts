@@ -397,6 +397,55 @@ describe('Symbols Pattern Parser', () => {
         expect(result.amount).toBe(50);
         expect(result.currencyCode).toBe('NAD');
       });
+
+      // Dollar-prefix symbol variants (Task B: uncommon currencies)
+      test('should parse East Caribbean Dollar EC$', () => {
+        const result = parseSymbol('EC$100');
+        expect(result.amount).toBe(100);
+        expect(result.currencyCode).toBe('XCD');
+      });
+
+      test('should parse Bahamian Dollar B$', () => {
+        const result = parseSymbol('B$100');
+        expect(result.amount).toBe(100);
+        expect(result.currencyCode).toBe('BSD');
+      });
+
+      test('should parse Belize Dollar BZ$', () => {
+        const result = parseSymbol('BZ$100');
+        expect(result.amount).toBe(100);
+        expect(result.currencyCode).toBe('BZD');
+      });
+
+      test('should parse Zimbabwe Dollar Z$', () => {
+        const result = parseSymbol('Z$100');
+        expect(result.amount).toBe(100);
+        expect(result.currencyCode).toBe('ZWG');
+      });
+
+      test('should parse Guyanese Dollar G$', () => {
+        const result = parseSymbol('G$100');
+        expect(result.amount).toBe(100);
+        expect(result.currencyCode).toBe('GYD');
+      });
+
+      test('should parse Cayman Islands Dollar CI$', () => {
+        const result = parseSymbol('CI$100');
+        expect(result.amount).toBe(100);
+        expect(result.currencyCode).toBe('KYD');
+      });
+
+      test('should parse Vanuatu Vatu VT', () => {
+        const result = parseSymbol('VT 100');
+        expect(result.amount).toBe(100);
+        expect(result.currencyCode).toBe('VUV');
+      });
+
+      test('should parse Aruban Florin ƒ', () => {
+        const result = parseSymbol('ƒ100');
+        expect(result.amount).toBe(100);
+        expect(result.currencyCode).toBe('AWG');
+      });
     });
 
     describe('Ambiguous symbols with defaultCurrency', () => {
