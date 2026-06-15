@@ -227,6 +227,30 @@ export function matchRange(input: string): RangeParseResult | null {
     }
   }
 
+  // If first value has no magnitude but second does, apply magnitude to first.
+  // This handles "1-3 Million dirhams" -> min should be 1000000, not 1.
+  // But NOT "5k to 10k" where both sides already have magnitude.
+  if (firstValue && secondValue && minValue !== null && maxValue !== null) {
+    const firstHasMagnitude =
+      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)\b/i.test(
+        parts[0]
+      );
+    const secondHasMagnitude =
+      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)\b/i.test(
+        parts[1]
+      );
+    if (!firstHasMagnitude && secondHasMagnitude && maxValue >= 1000) {
+      const numMatch = parts[1].match(/^(\d+(?:\.\d+)?)/);
+      if (numMatch) {
+        const rightNum = parseFloat(numMatch[1]);
+        const magnitude = maxValue / rightNum;
+        if (magnitude > 1) {
+          minValue = minValue * magnitude;
+        }
+      }
+    }
+  }
+
   if (minValue === null || maxValue === null) {
     return null;
   }
