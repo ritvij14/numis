@@ -3,5 +3,5 @@ export default {
   testEnvironment: "node",
   roots: ["<rootDir>/test"],
   moduleFileExtensions: ["ts", "js"],
-  testPathIgnorePatterns: ["<rootDir>/test/uncommonCurrencies.test.ts"],
+  testPathIgnorePatterns: ["<rootDir>/test/__archive__/"],
 };

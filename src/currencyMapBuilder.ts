@@ -57,6 +57,14 @@ export function getNameToCodeMap(): Record<string, string> {
     won: "KRW",
     dirham: "AED",  // Prefer UAE Dirham over Moroccan Dirham
     dirhams: "AED",
+    // Adjectival form overrides — currency-codes dataset uses noun forms
+    // (e.g. "Barbados Dollar") but users often say "Barbadian Dollar"
+    barbadian: "BBD",
+    barbadians: "BBD",
+    namibian: "NAD",
+    namibians: "NAD",
+    uzbekistani: "UZS",
+    uzbekistanis: "UZS",
   };
   Object.assign(map, overrides);
 

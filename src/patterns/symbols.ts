@@ -50,6 +50,20 @@ export const CURRENCY_SYMBOL_MAP: Record<string, string[]> = {
   'BRL': ['BRL'],
   'R$': ['BRL'],
   
+  // Dollar-prefix symbol variants (Caribbean & Pacific)
+  'EC$': ['XCD'],
+  'XCD': ['XCD'],
+  'B$': ['BSD'],
+  'BSD': ['BSD'],
+  'BZ$': ['BZD'],
+  'BZD': ['BZD'],
+  'Z$': ['ZWG'],
+  'ZWG': ['ZWG'],
+  'G$': ['GYD'],
+  'GYD': ['GYD'],
+  'CI$': ['KYD'],
+  'KYD': ['KYD'],
+  
   // Euro
   '€': ['EUR'],
   'EUR': ['EUR'],
@@ -346,6 +360,14 @@ export const CURRENCY_SYMBOL_MAP: Record<string, string[]> = {
   
   // Tongan Paʻanga
   'TOP': ['TOP'],
+  
+  // Vanuatu Vatu
+  'VT': ['VUV'],
+  'VUV': ['VUV'],
+  
+  // Aruban Florin
+  'ƒ': ['AWG'],
+  'AWG': ['AWG'],
 };
 
 /**
