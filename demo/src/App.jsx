@@ -126,7 +126,7 @@ export default function App() {
       <header className="mx-auto max-w-6xl px-4 pt-16 pb-12 sm:px-6 sm:pt-24 sm:pb-20 text-center">
         <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 mb-6">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          v1.0.3 — now with range parsing
+          v1.1.2 — now with range parsing
         </div>
         <h1 className="font-display text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl mb-6">
           Parse money from

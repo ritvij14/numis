@@ -4,8 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>numis — Natural Language Money Parser for JavaScript</title>
-    <meta name="description" content="Parse monetary expressions from free-form text into structured data. Supports symbols, ISO codes, slang, worded numbers, ranges, and 170+ currencies. A lightweight JavaScript/TypeScript library." />
-    <meta name="keywords" content="money parser, currency parser, natural language money, parse money from text, JavaScript money parser, TypeScript money parser, npm numis, monetary expression parser, currency detection" />
+    <meta
+      name="description"
+      content="Parse monetary expressions from free-form text into structured data. Supports symbols, ISO codes, slang, worded numbers, ranges, and 170+ currencies. A lightweight JavaScript/TypeScript library."
+    />
+    <meta
+      name="keywords"
+      content="money parser, currency parser, natural language money, parse money from text, JavaScript money parser, TypeScript money parser, npm numis, monetary expression parser, currency detection"
+    />
     <meta name="author" content="Ritvij Kumar Sharma" />
     <meta name="creator" content="Ritvij Kumar Sharma" />
     <link rel="author" href="https://ritvij.dev" />
@@ -15,22 +21,43 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://numis.ritvij.dev" />
-    <meta property="og:title" content="numis — Natural Language Money Parser for JavaScript" />
-    <meta property="og:description" content="Parse monetary expressions from free-form text into structured data. Supports symbols, ISO codes, slang, worded numbers, ranges, and 170+ currencies." />
+    <meta
+      property="og:title"
+      content="numis — Natural Language Money Parser for JavaScript"
+    />
+    <meta
+      property="og:description"
+      content="Parse monetary expressions from free-form text into structured data. Supports symbols, ISO codes, slang, worded numbers, ranges, and 170+ currencies."
+    />
     <meta property="og:site_name" content="numis" />
     <meta property="og:image" content="https://numis.ritvij.dev/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="numis — Parse money from natural language" />
+    <meta
+      property="og:image:alt"
+      content="numis — Parse money from natural language"
+    />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@ritvij14" />
-    <meta name="twitter:title" content="numis — Natural Language Money Parser for JavaScript" />
-    <meta name="twitter:description" content="Parse monetary expressions from free-form text into structured data. Supports symbols, ISO codes, slang, worded numbers, ranges, and 170+ currencies." />
-    <meta name="twitter:image" content="https://numis.ritvij.dev/og-image.png" />
-    <meta name="twitter:image:alt" content="numis — Parse money from natural language" />
+    <meta
+      name="twitter:title"
+      content="numis — Natural Language Money Parser for JavaScript"
+    />
+    <meta
+      name="twitter:description"
+      content="Parse monetary expressions from free-form text into structured data. Supports symbols, ISO codes, slang, worded numbers, ranges, and 170+ currencies."
+    />
+    <meta
+      name="twitter:image"
+      content="https://numis.ritvij.dev/og-image.png"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="numis — Parse money from natural language"
+    />
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -39,7 +66,10 @@
     <!-- Preconnect -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/style.css" />
 
     <!-- JSON-LD: SoftwareApplication -->
@@ -58,7 +88,7 @@
           "priceCurrency": "USD"
         },
         "license": "https://github.com/ritvij14/numis/blob/main/LICENSE",
-        "softwareVersion": "1.0.3",
+        "softwareVersion": "1.1.2",
         "programmingLanguage": ["JavaScript", "TypeScript"],
         "codeRepository": "https://github.com/ritvij14/numis",
         "downloadUrl": "https://www.npmjs.com/package/numis",
@@ -108,106 +138,190 @@
     <!-- Static fallback for crawlers that do not execute JavaScript -->
     <noscript>
       <main>
-  <h1>numis — Natural Language Money Parser for JavaScript</h1>
-  <p>
-    <strong>numis</strong> is a lightweight JavaScript/TypeScript library that parses monetary expressions from free-form text into structured data.
-    It supports currency symbols ($, €, £, ¥, ₹ and 70+ more), ISO-4217 codes (USD, EUR, GBP), worded numbers ("one hundred dollars"), slang ("bucks", "quid", "grand"), magnitude suffixes ("10k", "5M"), ranges ("$50 to $100"), comparison operators ("&lt; 30k"), regional formats, and negative indicators.
-  </p>
+        <h1>numis — Natural Language Money Parser for JavaScript</h1>
+        <p>
+          <strong>numis</strong> is a lightweight JavaScript/TypeScript library
+          that parses monetary expressions from free-form text into structured
+          data. It supports currency symbols ($, €, £, ¥, ₹ and 70+ more),
+          ISO-4217 codes (USD, EUR, GBP), worded numbers ("one hundred
+          dollars"), slang ("bucks", "quid", "grand"), magnitude suffixes
+          ("10k", "5M"), ranges ("$50 to $100"), comparison operators ("&lt;
+          30k"), regional formats, and negative indicators.
+        </p>
 
-  <h2>Quick start</h2>
-  <pre>npm install numis</pre>
-  <pre>import { parseMoney } from "numis";
+        <h2>Quick start</h2>
+        <pre>npm install numis</pre>
+        <pre>
+import { parseMoney } from "numis";
 const result = parseMoney("The price is $49.99");
-// { original: "The price is $49.99", currency: "USD", amount: 49.99 }</pre>
+// { original: "The price is $49.99", currency: "USD", amount: 49.99 }</pre
+        >
 
-  <h2>Features</h2>
-  <ul>
-    <li>Symbols &amp; ISO codes — 70+ currency symbols and all ISO-4217 codes</li>
-    <li>Worded numbers — English worded amounts, fractions, and scales up to billions</li>
-    <li>Ranges — hyphens, "to", "through", "between"</li>
-    <li>Comparison bounds — &lt; and &gt; expressions</li>
-    <li>Slang &amp; idioms — bucks, quid, fiver, tenner, grand</li>
-    <li>Regional formats — European, Swiss, and Brazilian number formatting</li>
-  </ul>
+        <h2>Features</h2>
+        <ul>
+          <li>
+            Symbols &amp; ISO codes — 70+ currency symbols and all ISO-4217
+            codes
+          </li>
+          <li>
+            Worded numbers — English worded amounts, fractions, and scales up to
+            billions
+          </li>
+          <li>Ranges — hyphens, "to", "through", "between"</li>
+          <li>Comparison bounds — &lt; and &gt; expressions</li>
+          <li>Slang &amp; idioms — bucks, quid, fiver, tenner, grand</li>
+          <li>
+            Regional formats — European, Swiss, and Brazilian number formatting
+          </li>
+        </ul>
 
-  <h2>How to use numis</h2>
+        <h2>How to use numis</h2>
 
-  <h3>Install the package</h3>
-  <p>Add numis to your project with your preferred package manager:</p>
-  <pre>npm install numis</pre>
+        <h3>Install the package</h3>
+        <p>Add numis to your project with your preferred package manager:</p>
+        <pre>npm install numis</pre>
 
-  <h3>Parse your first amount</h3>
-  <p>Import <code>parseMoney</code> and pass it any text containing money:</p>
-  <pre>import { parseMoney } from "numis";
+        <h3>Parse your first amount</h3>
+        <p>
+          Import <code>parseMoney</code> and pass it any text containing money:
+        </p>
+        <pre>
+import { parseMoney } from "numis";
 
 const result = parseMoney("The price is $49.99");
-// { original: "The price is $49.99", currency: "USD", amount: 49.99 }</pre>
+// { original: "The price is $49.99", currency: "USD", amount: 49.99 }</pre
+        >
 
-  <h3>Understanding the output</h3>
-  <p><code>parseMoney()</code> returns an object with these fields:</p>
-  <table>
-    <thead>
-      <tr><th>Property</th><th>Type</th><th>Description</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>original</td><td>string</td><td>The input text you passed</td></tr>
-      <tr><td>amount</td><td>number | undefined</td><td>The numeric value (undefined for ranges)</td></tr>
-      <tr><td>currency</td><td>string | undefined</td><td>ISO-4217 code (e.g. "USD", "EUR")</td></tr>
-      <tr><td>currencyWasDefault</td><td>boolean</td><td>True if currency came from defaultCurrency option</td></tr>
-      <tr><td>isNegative</td><td>boolean</td><td>True if a negative indicator was detected</td></tr>
-      <tr><td>isRange</td><td>boolean</td><td>True if the result is a range expression</td></tr>
-      <tr><td>min</td><td>number | undefined</td><td>Range minimum (only when isRange is true)</td></tr>
-      <tr><td>max</td><td>number | undefined</td><td>Range maximum (only when isRange is true)</td></tr>
-    </tbody>
-  </table>
+        <h3>Understanding the output</h3>
+        <p><code>parseMoney()</code> returns an object with these fields:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Type</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>original</td>
+              <td>string</td>
+              <td>The input text you passed</td>
+            </tr>
+            <tr>
+              <td>amount</td>
+              <td>number | undefined</td>
+              <td>The numeric value (undefined for ranges)</td>
+            </tr>
+            <tr>
+              <td>currency</td>
+              <td>string | undefined</td>
+              <td>ISO-4217 code (e.g. "USD", "EUR")</td>
+            </tr>
+            <tr>
+              <td>currencyWasDefault</td>
+              <td>boolean</td>
+              <td>True if currency came from defaultCurrency option</td>
+            </tr>
+            <tr>
+              <td>isNegative</td>
+              <td>boolean</td>
+              <td>True if a negative indicator was detected</td>
+            </tr>
+            <tr>
+              <td>isRange</td>
+              <td>boolean</td>
+              <td>True if the result is a range expression</td>
+            </tr>
+            <tr>
+              <td>min</td>
+              <td>number | undefined</td>
+              <td>Range minimum (only when isRange is true)</td>
+            </tr>
+            <tr>
+              <td>max</td>
+              <td>number | undefined</td>
+              <td>Range maximum (only when isRange is true)</td>
+            </tr>
+          </tbody>
+        </table>
 
-  <h3>Default currency fallback</h3>
-  <p>When text has no currency symbol, provide a fallback:</p>
-  <pre>// Without default — currency is undefined
+        <h3>Default currency fallback</h3>
+        <p>When text has no currency symbol, provide a fallback:</p>
+        <pre>
+// Without default — currency is undefined
 parseMoney("I have 100");
 // => { original: "I have 100", amount: 100, currency: undefined }
 
 // With default — uses your fallback
 parseMoney("I have 100", { defaultCurrency: "USD" });
-// => { original: "I have 100", amount: 100, currency: "USD", currencyWasDefault: true }</pre>
+// => { original: "I have 100", amount: 100, currency: "USD", currencyWasDefault: true }</pre
+        >
 
-  <h3>Range parsing</h3>
-  <p>numis detects monetary ranges with multiple separator styles. When a range is found, <code>isRange</code> is true and <code>amount</code> is undefined.</p>
-  <pre>parseMoney("$500 to $1000");
+        <h3>Range parsing</h3>
+        <p>
+          numis detects monetary ranges with multiple separator styles. When a
+          range is found, <code>isRange</code> is true and
+          <code>amount</code> is undefined.
+        </p>
+        <pre>
+parseMoney("$500 to $1000");
 // => { isRange: true, min: 500, max: 1000, currency: "USD" }
 
 parseMoney("between 50 and 100 euros");
 // => { isRange: true, min: 50, max: 100, currency: "EUR" }
 
 parseMoney("&lt; 30k");
-// => { isRange: true, min: null, max: 30000, currency: undefined }</pre>
+// => { isRange: true, min: null, max: 30000, currency: undefined }</pre
+        >
 
-  <h3>Find all expressions in text</h3>
-  <p>Use <code>parseAll()</code> to extract every monetary expression from a string, including ranges. Each result includes its position in the original text.</p>
-  <pre>import { parseAll } from "numis";
+        <h3>Find all expressions in text</h3>
+        <p>
+          Use <code>parseAll()</code> to extract every monetary expression from
+          a string, including ranges. Each result includes its position in the
+          original text.
+        </p>
+        <pre>
+import { parseAll } from "numis";
 
 const results = parseAll("Price is $50 - $100 or $500");
 // [
 //   { type: "range", raw: "$50 - $100", min: 50, max: 100, currency: "USD", startIndex: 9, endIndex: 19 },
 //   { type: "single", raw: "$500", amount: 500, currency: "USD", startIndex: 23, endIndex: 27 }
-// ]</pre>
+// ]</pre
+        >
 
-  <h3>Supported formats</h3>
-  <p>numis understands money written in many different ways:</p>
-  <ul>
-    <li><strong>Symbols</strong>: $100, €50, £25.99, ¥1000, ₹500</li>
-    <li><strong>ISO Codes</strong>: USD 100, 50 EUR, GBP 20.50</li>
-    <li><strong>Words</strong>: one hundred dollars, fifty euros, half a million</li>
-    <li><strong>Abbreviations</strong>: $10k, €2.5m, 1 billion USD</li>
-    <li><strong>Slang</strong>: 20 bucks, fifty quid, a fiver, ten grand</li>
-    <li><strong>Compounds</strong>: 5 dollars and 50 cents, two pounds and 30 pence</li>
-    <li><strong>Negative</strong>: -$100, ($50), -€25.99</li>
-    <li><strong>Ranges</strong>: $10 - $20, 5k to 10k, between 50 and 100 EUR</li>
-  </ul>
+        <h3>Supported formats</h3>
+        <p>numis understands money written in many different ways:</p>
+        <ul>
+          <li><strong>Symbols</strong>: $100, €50, £25.99, ¥1000, ₹500</li>
+          <li><strong>ISO Codes</strong>: USD 100, 50 EUR, GBP 20.50</li>
+          <li>
+            <strong>Words</strong>: one hundred dollars, fifty euros, half a
+            million
+          </li>
+          <li><strong>Abbreviations</strong>: $10k, €2.5m, 1 billion USD</li>
+          <li>
+            <strong>Slang</strong>: 20 bucks, fifty quid, a fiver, ten grand
+          </li>
+          <li>
+            <strong>Compounds</strong>: 5 dollars and 50 cents, two pounds and
+            30 pence
+          </li>
+          <li><strong>Negative</strong>: -$100, ($50), -€25.99</li>
+          <li>
+            <strong>Ranges</strong>: $10 - $20, 5k to 10k, between 50 and 100
+            EUR
+          </li>
+        </ul>
 
-  <h3>Error handling</h3>
-  <p>numis throws typed errors for invalid inputs. Always wrap calls in try/catch for user-provided strings.</p>
-  <pre>import { ValueOverflowError } from "numis";
+        <h3>Error handling</h3>
+        <p>
+          numis throws typed errors for invalid inputs. Always wrap calls in
+          try/catch for user-provided strings.
+        </p>
+        <pre>
+import { ValueOverflowError } from "numis";
 
 try {
   parseMoney("$999999999999999999");
@@ -215,18 +329,22 @@ try {
   if (err instanceof ValueOverflowError) {
     console.log("Number too large!");
   }
-}</pre>
+}</pre
+        >
 
-  <h3>Quick reference</h3>
-  <p><strong>parseMoney signature</strong>:</p>
-  <pre>parseMoney(
+        <h3>Quick reference</h3>
+        <p><strong>parseMoney signature</strong>:</p>
+        <pre>
+parseMoney(
   text: string,
   options?: { defaultCurrency?: string }
-)</pre>
-  <p><strong>parseAll signature</strong>:</p>
-  <pre>parseAll(text: string): MonetaryExpression[]</pre>
-  <p><strong>Return type</strong>:</p>
-  <pre>{
+)</pre
+        >
+        <p><strong>parseAll signature</strong>:</p>
+        <pre>parseAll(text: string): MonetaryExpression[]</pre>
+        <p><strong>Return type</strong>:</p>
+        <pre>
+{
   original: string;
   currency?: string;
   amount?: number;
@@ -235,14 +353,23 @@ try {
   isRange?: boolean;
   min?: number;
   max?: number;
-}</pre>
+}</pre
+        >
 
-  <h2>Documentation</h2>
-  <p>Visit the interactive playground on this page to try numis live, or read the full documentation on <a href="https://github.com/ritvij14/numis">GitHub</a> and <a href="https://www.npmjs.com/package/numis">npm</a>.</p>
+        <h2>Documentation</h2>
+        <p>
+          Visit the interactive playground on this page to try numis live, or
+          read the full documentation on
+          <a href="https://github.com/ritvij14/numis">GitHub</a> and
+          <a href="https://www.npmjs.com/package/numis">npm</a>.
+        </p>
 
-  <h2>Author</h2>
-  <p>Built by <a href="https://ritvij.dev" rel="author">Ritvij Kumar Sharma</a>.</p>
-</main>
+        <h2>Author</h2>
+        <p>
+          Built by
+          <a href="https://ritvij.dev" rel="author">Ritvij Kumar Sharma</a>.
+        </p>
+      </main>
     </noscript>
   </body>
 </html>
