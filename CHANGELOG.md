@@ -1,5 +1,11 @@
 # numis
 
+## 1.1.1
+
+### Patch Changes
+
+- f7eda33: final upgrades, fixes for parseAll, tests for uncommon currencies
+
 ## 1.1.0
 
 ### Minor Changes
