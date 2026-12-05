@@ -15,8 +15,8 @@
  * ISO 4217 currency codes. It handles symbols both before and after the numeric value.
  */
 
-import { ValueOverflowError } from '../errors';
-import { getCurrencyByCode } from '../currencyData';
+import { ValueOverflowError } from '../errors.js';
+import { getCurrencyByCode } from '../currencyData.js';
 
 /**
  * Comprehensive mapping of currency symbols to ISO 4217 codes.

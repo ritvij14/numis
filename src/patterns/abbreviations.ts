@@ -14,8 +14,8 @@
  * respective currencies. It handles abbreviations both before and after the numeric value.
  */
 
-import { ValueOverflowError } from '../errors';
-import { getCurrencyByCode, getAllCurrencies } from '../currencyData';
+import { ValueOverflowError } from '../errors.js';
+import { getCurrencyByCode, getAllCurrencies } from '../currencyData.js';
 
 /**
  * Result of parsing a currency abbreviation pattern.

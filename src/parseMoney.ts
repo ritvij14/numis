@@ -1,7 +1,7 @@
-import { getCurrencyByCode } from "./currencyData";
-import { MoneyParseError } from "./errors";
-import { PipelineContext, RegexPipeline } from "./regexPipeline";
-import { ParseOptions } from "./types";
+import { getCurrencyByCode } from "./currencyData.js";
+import { MoneyParseError } from "./errors.js";
+import { PipelineContext, RegexPipeline } from "./regexPipeline.js";
+import { ParseOptions } from "./types.js";
 
 const defaultPipeline = RegexPipeline.default();
 

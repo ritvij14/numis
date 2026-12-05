@@ -88,4 +88,19 @@ console.log(JSON.stringify(parseMoney("$100")));
   it("gives a CommonJS TypeScript project real types", () => {
     expect(() => typecheckFile("consumer.cts", typedConsumerSource)).not.toThrow();
   }, 60_000);
+
+  it("parses money when loaded with import", () => {
+    const output = runNodeFile(
+      "app.mjs",
+      `import { parseMoney } from "numis";
+console.log(JSON.stringify(parseMoney("$100")));
+`,
+    );
+
+    expect(JSON.parse(output)).toMatchObject({ amount: 100, currency: "USD" });
+  });
+
+  it("gives an ES module TypeScript project real types", () => {
+    expect(() => typecheckFile("consumer.mts", typedConsumerSource)).not.toThrow();
+  }, 60_000);
 });

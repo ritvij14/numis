@@ -27,7 +27,7 @@
  * // -> { original: "I paid $10 USD", currency: "$", amount: 10 }
  *
  * // Create and register a new pattern step
- * import { wordsToNumberStep } from "./patterns/wordNumber";
+ * import { wordsToNumberStep } from "./patterns/wordNumber.js";
  * const custom = RegexPipeline.default().addStep(wordsToNumberStep);
  * ```
  *
@@ -158,18 +158,18 @@ export class RegexPipeline {
 // ---------------------------------------------------------------------------
 // Default Step Implementations
 // ---------------------------------------------------------------------------
-import { getCurrencyByCode } from "./currencyData";
-import { getNameToCodeMap } from "./currencyMapBuilder";
-import { MoneyParseError, ValueOverflowError } from "./errors";
-import { matchContextualPhrase } from "./patterns/contextualPhrases";
-import { matchNumericWordCombo } from "./patterns/numericWordCombos";
-import { matchSlangTerm } from "./patterns/slangTerms";
-import { matchFractionalWordedNumber, matchWordedNumber } from "./patterns/wordedNumbers";
-import { matchRegionalFormat } from "./patterns/regionalFormats";
-import { detectNegative } from "./patterns/negativeNumbers";
-import { matchMinorUnitOnly } from "./patterns/minorUnitsOnly";
-import { matchComparisonOperator, matchRange, rangeSeparatorRegex } from "./patterns/ranges";
-import { CURRENCY_SYMBOL_MAP } from "./patterns/symbols";
+import { getCurrencyByCode } from "./currencyData.js";
+import { getNameToCodeMap } from "./currencyMapBuilder.js";
+import { MoneyParseError, ValueOverflowError } from "./errors.js";
+import { matchContextualPhrase } from "./patterns/contextualPhrases.js";
+import { matchNumericWordCombo } from "./patterns/numericWordCombos.js";
+import { matchSlangTerm } from "./patterns/slangTerms.js";
+import { matchFractionalWordedNumber, matchWordedNumber } from "./patterns/wordedNumbers.js";
+import { matchRegionalFormat } from "./patterns/regionalFormats.js";
+import { detectNegative } from "./patterns/negativeNumbers.js";
+import { matchMinorUnitOnly } from "./patterns/minorUnitsOnly.js";
+import { matchComparisonOperator, matchRange, rangeSeparatorRegex } from "./patterns/ranges.js";
+import { CURRENCY_SYMBOL_MAP } from "./patterns/symbols.js";
 
 // ---------------------------------------------------------------------------
 // Currency helpers

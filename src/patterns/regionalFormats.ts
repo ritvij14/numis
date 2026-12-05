@@ -14,9 +14,9 @@
  * and correctly converts the number to its JavaScript numeric representation.
  */
 
-import { ValueOverflowError } from '../errors';
-import { getCurrencyByCode } from '../currencyData';
-import { CURRENCY_SYMBOL_MAP } from './symbols';
+import { ValueOverflowError } from '../errors.js';
+import { getCurrencyByCode } from '../currencyData.js';
+import { CURRENCY_SYMBOL_MAP } from './symbols.js';
 
 /**
  * Regional format type indicating the separator convention used.

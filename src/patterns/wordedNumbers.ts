@@ -21,7 +21,7 @@
  * and fractional magnitudes (half million, quarter billion, etc.).
  */
 
-import { ValueOverflowError } from "../errors";
+import { ValueOverflowError } from "../errors.js";
 
 /**
  * Mapping of basic number words to their numeric values (0-19)
