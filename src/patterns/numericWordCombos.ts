@@ -13,7 +13,7 @@
  * This parser converts numeric values with magnitude suffixes into their full numeric equivalents.
  */
 
-import { ValueOverflowError } from "../errors";
+import { ValueOverflowError } from "../errors.js";
 
 /**
  * Mapping of magnitude suffixes to their numeric multipliers

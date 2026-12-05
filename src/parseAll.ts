@@ -5,14 +5,14 @@
  * including range expressions, as single parsed results.
  */
 
-import { MoneyParseError } from "./errors";
-import { parseAbbreviation } from "./patterns/abbreviations";
-import { parseContextualPhrase } from "./patterns/contextualPhrases";
-import { matchNumericWordCombo } from "./patterns/numericWordCombos";
-import { parseRange, parseComparisonOperator, parseSingleValue } from "./patterns/ranges";
-import { parseSymbol } from "./patterns/symbols";
+import { MoneyParseError } from "./errors.js";
+import { parseAbbreviation } from "./patterns/abbreviations.js";
+import { parseContextualPhrase } from "./patterns/contextualPhrases.js";
+import { matchNumericWordCombo } from "./patterns/numericWordCombos.js";
+import { parseRange, parseComparisonOperator, parseSingleValue } from "./patterns/ranges.js";
+import { parseSymbol } from "./patterns/symbols.js";
 
-export { RangeParseResult } from "./types";
+export { RangeParseResult } from "./types.js";
 
 /**
  * A parsed monetary expression that can be either a single value or a range.

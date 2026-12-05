@@ -5,8 +5,8 @@
  * Maps slang terms to currency codes and unit values, supporting optional numeric/worded quantities.
  */
 
-import { ValueOverflowError } from "../errors";
-import { parseWordedNumber, parseFractionalWordedNumber } from "./wordedNumbers";
+import { ValueOverflowError } from "../errors.js";
+import { parseWordedNumber, parseFractionalWordedNumber } from "./wordedNumbers.js";
 
 interface SlangUnit {
   currency: string;

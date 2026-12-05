@@ -13,7 +13,7 @@
  * like leading zeros and very large numbers that might exceed Number.MAX_SAFE_INTEGER.
  */
 
-import { ValueOverflowError } from '../errors';
+import { ValueOverflowError } from '../errors.js';
 
 /**
  * Parses a plain numeric string and returns the numeric value.

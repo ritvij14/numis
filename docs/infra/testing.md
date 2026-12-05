@@ -48,6 +48,20 @@ Each pattern parser has its own dedicated test file:
 |------|-------------|
 | `examplePrompts.test.ts` | Validates all example prompts from `demo/src/examplePromptsData.js`. Contains 118+ test cases covering all supported monetary expression formats. |
 
+### Package Tests (`test/package/`)
+
+Every other suite imports from `src/`, so it never sees what npm users install. `entryPoints.test.ts` checks the published package itself:
+
+1. Runs `npm run build`, then `npm pack` to make the real tarball.
+2. Installs the tarball with `npm install` into a temporary project.
+3. Loads it with real `node` through `require("numis")` and `import ... from "numis"`, and checks `parseMoney("$100")` returns `amount: 100, currency: "USD"`.
+4. Typechecks a `.cts` and an `.mts` consumer with `tsc` (`moduleResolution: NodeNext`, `skipLibCheck: false`). A `@ts-expect-error` line proves the types are real and not `any`.
+5. Runs every prompt in `demo/src/examplePromptsData.js` through `parseMoney` and `parseAll` in the installed ESM, CJS and UMD builds (UMD loaded like a `<script>` tag), plus one invalid `defaultCurrency` call. Results, error class and the list of exported names must equal what `src/` gives. `src/` correctness is covered by the other suites; this only checks the shipped builds behave the same.
+
+This suite runs on every `npm test`, so `npm test` always does a full build first.
+
+`NUMIS_CONSUMER_NODE` picks the Node binary that loads the package (default: the Node running Jest). The build tooling needs Node 20+, so CI builds on Node 22 and loads the package on Node 18, 20, 22 and 24 (`package-on-node-versions` job in `.github/workflows/ci.yml`).
+
 ---
 
 ## Running Tests
@@ -67,6 +81,9 @@ npx jest test/examplePrompts.test.ts
 
 # Run tests in watch mode
 npx jest --watch
+
+# Run only the package tests, loading the package with another Node binary
+NUMIS_CONSUMER_NODE="$(nvm which 18)" npx jest test/package
 ```
 
 ---

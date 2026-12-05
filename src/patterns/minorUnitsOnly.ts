@@ -11,9 +11,9 @@
  * - "fifty cents" -> 0.50 USD
  */
 
-import { getCurrencyByCode } from "../currencyData";
-import { ValueOverflowError } from "../errors";
-import { parseWordedNumber } from "./wordedNumbers";
+import { getCurrencyByCode } from "../currencyData.js";
+import { ValueOverflowError } from "../errors.js";
+import { parseWordedNumber } from "./wordedNumbers.js";
 
 export interface MinorUnitParseResult {
   value: number;

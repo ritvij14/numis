@@ -3,32 +3,32 @@ export {
   getAllCurrencies,
   getCurrencyByCode,
   getCurrencyByNumber,
-} from "./currencyData";
-export { getNameToCodeMap } from "./currencyMapBuilder";
-export { MoneyParseError, ValueOverflowError } from "./errors";
-export { parseMoney } from "./parseMoney";
-export { ParseOptions } from "./types";
+} from "./currencyData.js";
+export { getNameToCodeMap } from "./currencyMapBuilder.js";
+export { MoneyParseError, ValueOverflowError } from "./errors.js";
+export { parseMoney } from "./parseMoney.js";
+export { ParseOptions } from "./types.js";
 export {
   AbbreviationParseResult,
   matchAbbreviation,
   parseAbbreviation,
-} from "./patterns/abbreviations";
+} from "./patterns/abbreviations.js";
 export {
   ContextualParseResult,
   matchContextualPhrase,
   parseContextualPhrase,
-} from "./patterns/contextualPhrases";
+} from "./patterns/contextualPhrases.js";
 export {
   matchNumberWithSeparators,
   parseNumberWithSeparators,
-} from "./patterns/numbersWithSeparators";
-export { matchPlainNumber, parsePlainNumber } from "./patterns/plainNumbers";
+} from "./patterns/numbersWithSeparators.js";
+export { matchPlainNumber, parsePlainNumber } from "./patterns/plainNumbers.js";
 export {
   CURRENCY_SYMBOL_MAP,
   SymbolParseResult,
   matchSymbol,
   parseSymbol,
-} from "./patterns/symbols";
+} from "./patterns/symbols.js";
 export {
   RegionalFormatParseResult,
   RegionalFormatType,
@@ -37,33 +37,33 @@ export {
   matchRegionalFormat,
   normalizeRegionalNumber,
   parseRegionalFormat,
-} from "./patterns/regionalFormats";
+} from "./patterns/regionalFormats.js";
 export {
   MinorUnitParseResult,
   matchMinorUnitOnly,
   parseMinorUnitOnly,
-} from "./patterns/minorUnitsOnly";
+} from "./patterns/minorUnitsOnly.js";
 export {
   PipelineContext,
   PipelineStep,
   RegexPipeline,
   RunOptions,
-} from "./regexPipeline";
+} from "./regexPipeline.js";
 export {
   parseAll,
   MonetaryExpression,
   MonetaryPattern,
   MONETARY_PATTERNS,
   RangeParseResult,
-} from "./parseAll";
-export { matchRange, parseRange } from "./patterns/ranges";
+} from "./parseAll.js";
+export { matchRange, parseRange } from "./patterns/ranges.js";
 export {
   matchComparisonOperator,
   parseComparisonOperator,
   detectComparisonOperator,
-} from "./patterns/ranges";
+} from "./patterns/ranges.js";
 export {
   NumericWordComboParseResult,
   matchNumericWordCombo,
   parseNumericWordCombo,
-} from "./patterns/numericWordCombos";
+} from "./patterns/numericWordCombos.js";

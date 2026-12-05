@@ -188,6 +188,8 @@
 - Test files co-located in `test/` directory
 - Use Jest as test runner
 - Test pattern matchers with both valid and invalid inputs
+- `test/package/` installs the packed tarball and loads it with real `node` and `tsc`; `npm test` builds first. See [docs/infra/testing.md](docs/infra/testing.md)
+- Relative imports in `src/` must end in `.js` (ESM build uses `NodeNext`; the compiler rejects missing extensions)
 
 ### Debugging
 
@@ -528,7 +530,7 @@ Range patterns are placed before single-value patterns to ensure ranges are dete
 | ---------------------- | -------------------------------------------------- |
 | File tree              | [docs/infra/file-tree.md](docs/infra/file-tree.md) |
 | Architecture decisions | [docs/infra/decisions.md](docs/infra/decisions.md) |
-| Testing                | [test/README.md](test/README.md)                   |
+| Testing                | [docs/infra/testing.md](docs/infra/testing.md)     |
 
 ---
 

@@ -10,20 +10,20 @@
  * - "50 through 100 USD"
  */
 
-import { MoneyParseError } from "../errors";
-import type { RangeParseResult } from "../types";
-import { matchAbbreviation } from "./abbreviations";
-import { matchContextualPhrase } from "./contextualPhrases";
-import { matchNumberWithSeparators } from "./numbersWithSeparators";
-import { matchNumericWordCombo } from "./numericWordCombos";
-import { matchPlainNumber } from "./plainNumbers";
-import { matchRegionalFormat } from "./regionalFormats";
-import { matchSlangTerm } from "./slangTerms";
-import { matchSymbol } from "./symbols";
+import { MoneyParseError } from "../errors.js";
+import type { RangeParseResult } from "../types.js";
+import { matchAbbreviation } from "./abbreviations.js";
+import { matchContextualPhrase } from "./contextualPhrases.js";
+import { matchNumberWithSeparators } from "./numbersWithSeparators.js";
+import { matchNumericWordCombo } from "./numericWordCombos.js";
+import { matchPlainNumber } from "./plainNumbers.js";
+import { matchRegionalFormat } from "./regionalFormats.js";
+import { matchSlangTerm } from "./slangTerms.js";
+import { matchSymbol } from "./symbols.js";
 import {
   matchFractionalWordedNumber,
   matchWordedNumber,
-} from "./wordedNumbers";
+} from "./wordedNumbers.js";
 
 /**
  * Result of parsing a single monetary value.

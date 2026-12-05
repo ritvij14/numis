@@ -70,6 +70,47 @@ The remaining 2 were in `serialize-javascript` (CVE-2024-43796, CVE-2024-46981),
 
 ---
 
+## Decision: npm audit fix — Jest 30, rimraf 6, glob/minimatch overrides
+
+**Status:** Applied (2026-12-06)
+
+**Findings:**
+`npm audit --audit-level=moderate` failed CI with 39 findings (2 critical, 6 high), all in devDependencies. Runtime deps (`currency-codes`, `first-match`, `nub`) had none.
+
+- `npm audit fix` (no `--force`) cleared 17, including both criticals (`cross-spawn`, `handlebars`).
+- The rest came from `glob` (GHSA-c6wh-w8c3-cv3g, fixed in 14.0.6) and `minimatch` (GHSA-c859-jr93-m5j4, fixed in 11.0.8) pulled in by Jest and rimraf. npm's suggested fixes were downgrades (`jest@25`).
+- Even the latest Jest (30.5.2) depends on `glob ^13`, so upgrading alone was not enough.
+
+**Decision:**
+- Upgrade `jest` 29 → 30, `@types/jest` → 30, `rimraf` 5 → 6.1.4, `ts-jest` range → `^29.4.15` (first range with Jest 30 support).
+- `overrides` in `package.json`: `glob` → `^14.0.7` (only Jest's packages use glob), and `minimatch` → `^11.0.10` scoped to `test-exclude` (ESLint needs `minimatch` 3, so no global override).
+
+**Verification:** `npm audit` 0 vulnerabilities; lint; `npm test` on Node 20/22/24; `jest --coverage` (the path that uses the overridden glob/minimatch); build; demo build.
+
+**Consequences:**
+- Remove the overrides once Jest's own dependencies use `glob >=14.0.6` and `test-exclude` uses `minimatch >=11.0.8`; check with `npm ls glob minimatch` after removing.
+- Jest 30 uses watchman when installed. A broken local watchman install makes Jest fail before running tests; run `npx jest --no-watchman` or reinstall watchman.
+
+---
+
+## Decision: Test the packed package, build on Node 22, load on Node 18+
+
+**Status:** Adopted (2026-12-06, issue #34)
+
+**Context:**
+`numis@1.1.2` could not be loaded in Node with either `import` or `require`. Every test imported from `src/`, so nothing checked what npm users install.
+
+**Decision:**
+1. `test/package/` packs the real tarball, installs it into a temp project and loads it with `node` and `tsc` (NodeNext). It runs on every `npm test`.
+2. The ESM build uses `module: NodeNext`, so relative imports in `src/` must end in `.js`. `dist/cjs/package.json` marks the CJS build as CommonJS.
+3. The build tooling (`@rollup/plugin-terser` 1.0) needs Node 20+, but the built package still runs on Node 18. CI builds on Node 22 and loads the package on Node 18, 20, 22 and 24 through `NUMIS_CONSUMER_NODE`.
+
+**Consequences:**
+- `npm test` always does a full build first.
+- `engines` stays `>=18`; dropping Node 18 would be a user-facing change.
+
+---
+
 ## How to run security scans locally
 
 ```bash

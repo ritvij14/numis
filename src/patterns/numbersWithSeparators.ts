@@ -14,7 +14,7 @@
  * It validates proper separator placement and converts to JavaScript numbers.
  */
 
-import { ValueOverflowError } from '../errors';
+import { ValueOverflowError } from '../errors.js';
 
 /**
  * Regex pattern for numbers with separators.

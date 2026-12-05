@@ -5,7 +5,7 @@
  * This avoids duplication across modules and ensures a single cached instance.
  */
 
-import { getAllCurrencies } from "./currencyData";
+import { getAllCurrencies } from "./currencyData.js";
 
 let nameToCodeCache: Record<string, string> | null = null;
 

@@ -5,13 +5,13 @@
  * plus compound major+minor expressions (e.g., "a dollar and 23 cents").
  */
 
-import { getCurrencyByCode } from "../currencyData";
-import { getNameToCodeMap } from "../currencyMapBuilder";
-import { ValueOverflowError } from "../errors";
+import { getCurrencyByCode } from "../currencyData.js";
+import { getNameToCodeMap } from "../currencyMapBuilder.js";
+import { ValueOverflowError } from "../errors.js";
 import {
   parseWordedNumber,
   parseFractionalWordedNumber,
-} from "./wordedNumbers";
+} from "./wordedNumbers.js";
 
 interface ContextualParseResult {
   value: number;
