@@ -21,7 +21,7 @@
   "scripts": {
     "clean": "rimraf dist",
     "build:esm": "tsc -p tsconfig.json",
-    "build:cjs": "tsc -p tsconfig.cjs.json",
+    "build:cjs": "tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', JSON.stringify({ type: 'commonjs' }))\"",
     "build:umd": "rollup -c rollup.config.js",
     "build": "npm run clean && npm run build:esm && npm run build:cjs && npm run build:umd",
     "lint": "eslint \"src/**/*.ts\"",
