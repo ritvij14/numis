@@ -56,6 +56,7 @@ Every other suite imports from `src/`, so it never sees what npm users install. 
 2. Installs the tarball with `npm install` into a temporary project.
 3. Loads it with real `node` through `require("numis")` and `import ... from "numis"`, and checks `parseMoney("$100")` returns `amount: 100, currency: "USD"`.
 4. Typechecks a `.cts` and an `.mts` consumer with `tsc` (`moduleResolution: NodeNext`, `skipLibCheck: false`). A `@ts-expect-error` line proves the types are real and not `any`.
+5. Runs every prompt in `demo/src/examplePromptsData.js` through `parseMoney` and `parseAll` in the installed ESM, CJS and UMD builds (UMD loaded like a `<script>` tag), plus one invalid `defaultCurrency` call. Results, error class and the list of exported names must equal what `src/` gives. `src/` correctness is covered by the other suites; this only checks the shipped builds behave the same.
 
 This suite runs on every `npm test`, so `npm test` always does a full build first.
 

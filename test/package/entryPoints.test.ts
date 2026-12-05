@@ -1,7 +1,8 @@
 import { execFileSync } from "child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join, resolve } from "path";
+import * as srcNumis from "../../src/index";
 
 // These tests install the packed tarball into a throwaway project and load it
 // with real `node` and `tsc`, the way a user of the published package would.
@@ -15,7 +16,12 @@ let consumerDir: string;
 
 function run(command: string, args: string[], cwd: string): string {
   try {
-    return execFileSync(command, args, { cwd, encoding: "utf8", stdio: "pipe" });
+    return execFileSync(command, args, {
+      cwd,
+      encoding: "utf8",
+      stdio: "pipe",
+      maxBuffer: 64 * 1024 * 1024,
+    });
   } catch (error) {
     const { stdout, stderr, message } = error as Error & { stdout?: string; stderr?: string };
     throw new Error(
@@ -54,6 +60,43 @@ const notAString: string = parseMoney("$100").amount;
 console.log(amount, notAString);
 `;
 
+// Runs both here against src/ and inside each installed build, so the shipped
+// builds can be compared with the source the rest of the suite tests.
+const parityCheckBody = `
+  function attempt(call) {
+    try {
+      return call();
+    } catch (error) {
+      return { error: error.name, isMoneyParseError: error instanceof numis.MoneyParseError };
+    }
+  }
+  return {
+    exports: Object.keys(numis).sort(),
+    results: prompts.map((text) => ({
+      text,
+      parseMoney: attempt(() => numis.parseMoney(text)),
+      parseAll: attempt(() => numis.parseAll(text)),
+    })),
+    invalidDefaultCurrency: attempt(() => numis.parseMoney("$5", { defaultCurrency: "NOPE" })),
+  };
+`;
+
+function parityScript(loadNumis: string): string {
+  return `${loadNumis}
+const check = (numis, prompts) => {${parityCheckBody}};
+console.log(JSON.stringify(check(numis, ${JSON.stringify(examplePrompts)})));
+`;
+}
+
+// Like a browser <script> tag: the bundle runs with no module system and sets a global.
+const loadUmdBundle = `const fs = require("fs");
+const vm = require("vm");
+const page = vm.createContext({});
+vm.runInContext(fs.readFileSync("node_modules/numis/dist/umd/numis.min.js", "utf8"), page);
+const numis = page.numis;`;
+
+let examplePrompts: string[];
+
 beforeAll(() => {
   consumerDir = mkdtempSync(join(tmpdir(), "numis-consumer-"));
   run("npm", ["run", "build"], repoRoot);
@@ -71,6 +114,22 @@ beforeAll(() => {
     "npm",
     ["install", "--no-audit", "--no-fund", "--prefer-offline", tarball],
     consumerDir,
+  );
+
+  copyFileSync(
+    join(repoRoot, "demo", "src", "examplePromptsData.js"),
+    join(consumerDir, "examplePrompts.mjs"),
+  );
+  examplePrompts = JSON.parse(
+    run(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        'import { examplePrompts } from "./examplePrompts.mjs"; console.log(JSON.stringify(examplePrompts));',
+      ],
+      consumerDir,
+    ),
   );
 }, 180_000);
 
@@ -108,4 +167,22 @@ console.log(JSON.stringify(parseMoney("$100")));
   it("gives an ES module TypeScript project real types", () => {
     expect(() => typecheckFile("consumer.mts", typedConsumerSource)).not.toThrow();
   }, 60_000);
+
+  it.each([
+    ["import", "parity.mjs", `import * as numis from "numis";`],
+    ["require()", "parity.cjs", `const numis = require("numis");`],
+    ["a <script> tag (UMD)", "parity-umd.cjs", loadUmdBundle],
+  ])(
+    "matches src/ on every demo example when loaded with %s",
+    (_loadedWith, fileName, loadNumis) => {
+      const check = new Function("numis", "prompts", parityCheckBody);
+      const expected = JSON.parse(JSON.stringify(check(srcNumis, examplePrompts)));
+      expect(expected.results.length).toBeGreaterThan(100);
+
+      const actual = JSON.parse(runNodeFile(fileName, parityScript(loadNumis)));
+
+      expect(actual).toEqual(expected);
+    },
+    60_000,
+  );
 });
