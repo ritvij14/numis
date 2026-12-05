@@ -6,94 +6,111 @@
 
 ```
 ├── .agents
-  ├── config.toml
-  ├── generate-codex-config.sh
-  ├── hooks.json
-  ├── mcp.json
-├── AGENTS.md
-  ├── skills
+│   ├── skills
+│   ├── config.toml
+│   ├── generate-codex-config.sh
+│   ├── hooks.json
+│   ├── mcp.json
+│   └── session-changed
+├── .changeset
+│   ├── config.json
+│   ├── fix-node-entry-points.md
+│   └── README.md
 ├── .claude
-├── CLAUDE.md
-  ├── settings.json
-  ├── skills
+│   ├── skills -> ../.agents/skills
+│   ├── settings.json -> ../.agents/hooks.json
+│   └── settings.local.json
 ├── .codex
-  ├── config.toml
-  ├── hooks.json
-  ├── skills
-├── demo
-  ├── index.html
-  ├── main.js
-  ├── package.json
-  ├── package-lock.json
-  ├── postcss.config.mjs
-  ├── public
-  ├── README.md
-  ├── scripts
-  ├── src
-  ├── style.css
-  ├── vite.config.mjs
-├── docs
-  ├── features
-  ├── infra
-├── eslint.config.cjs
+│   ├── skills -> ../.agents/skills
+│   ├── config.toml -> ../.agents/config.toml
+│   └── hooks.json -> ../.agents/hooks.json
 ├── .github
-  ├── dependabot.yml
-  ├── workflows
+│   ├── workflows
+│   └── dependabot.yml
+├── .scripts
+│   └── update_structure.sh
+├── .taskmaster
+│   ├── docs
+│   ├── reports
+│   ├── tasks
+│   ├── templates
+│   ├── CLAUDE.md
+│   ├── config.json
+│   └── state.json
+├── demo
+│   ├── public
+│   ├── scripts
+│   ├── src
+│   ├── .DS_Store
+│   ├── index.html
+│   ├── main.js
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── postcss.config.mjs
+│   ├── README.md
+│   ├── style.css
+│   └── vite.config.mjs
+├── docs
+│   ├── features
+│   ├── infra
+│   └── .DS_Store
+├── scripts
+│   ├── generate-currency-fixtures.cjs
+│   ├── generate-tree.sh
+│   ├── on-session-stop.sh
+│   └── redos-scanner.cjs
+├── src
+│   ├── patterns
+│   ├── types
+│   ├── .DS_Store
+│   ├── currencyData.ts
+│   ├── currencyMapBuilder.ts
+│   ├── errors.ts
+│   ├── index.ts
+│   ├── parseAll.ts
+│   ├── parseMoney.ts
+│   ├── regexPipeline.ts
+│   └── types.ts
+├── test
+│   ├── __archive__
+│   ├── currencies
+│   ├── package
+│   ├── patterns
+│   ├── redos
+│   ├── regression
+│   ├── .DS_Store
+│   ├── centsOnly.test.ts
+│   ├── compare.test.ts
+│   ├── currencyData.test.ts
+│   ├── currencyMapBuilder.test.ts
+│   ├── decimalMagnitude.test.ts
+│   ├── defaultCurrency.test.ts
+│   ├── errors.test.ts
+│   ├── examplePrompts.test.ts
+│   ├── lazyInit.test.ts
+│   ├── parseAll.audit.test.ts
+│   ├── parseAll.test.ts
+│   ├── parseAllRange.test.ts
+│   ├── parseMoney.test.ts
+│   ├── parseMoneyRange.test.ts
+│   ├── parseMoneyRangeRightMagnitude.test.ts
+│   ├── property.test.ts
+│   └── regexPipeline.test.ts
+├── .DS_Store
 ├── .gitignore
+├── .mcp.json -> .agents/mcp.json
+├── AGENTS.md
+├── CHANGELOG.md
+├── CLAUDE.md
+├── eslint.config.cjs
 ├── jest.config.js
 ├── LICENSE
-├── .mcp.json
-├── package.json
 ├── package-lock.json
+├── package.json
 ├── README.md
 ├── rollup.config.js
-├── .scripts
-├── scripts
-  ├── generate-currency-fixtures.cjs
-  ├── generate-tree.sh
-  ├── on-session-stop.sh
-  ├── redos-scanner.cjs
-  ├── update_structure.sh
-├── src
-  ├── currencyData.ts
-  ├── currencyMapBuilder.ts
-  ├── errors.ts
-  ├── index.ts
-  ├── parseAll.ts
-  ├── parseMoney.ts
-  ├── patterns
-  ├── regexPipeline.ts
-  ├── types
-  ├── types.ts
-├── .taskmaster
-  ├── CLAUDE.md
-  ├── config.json
-  ├── docs
-  ├── state.json
-  ├── tasks
-  ├── templates
-├── test
-  ├── centsOnly.test.ts
-  ├── compare.test.ts
-  ├── currencyData.test.ts
-  ├── decimalMagnitude.test.ts
-  ├── defaultCurrency.test.ts
-  ├── errors.test.ts
-  ├── examplePrompts.test.ts
-  ├── lazyInit.test.ts
-  ├── parseAll.audit.test.ts
-  ├── parseAllRange.test.ts
-  ├── parseAll.test.ts
-  ├── parseMoneyRange.test.ts
-  ├── parseMoney.test.ts
-  ├── patterns
-  ├── property.test.ts
-  ├── redos
-  ├── regexPipeline.test.ts
-  ├── regression
-  ├── uncommonCurrencies.test.ts
 ├── tsconfig.cjs.json
-├── tsconfig.json
+└── tsconfig.json
 ```
 
 ---
