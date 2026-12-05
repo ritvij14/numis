@@ -528,7 +528,7 @@ Range patterns are placed before single-value patterns to ensure ranges are dete
 | ---------------------- | -------------------------------------------------- |
 | File tree              | [docs/infra/file-tree.md](docs/infra/file-tree.md) |
 | Architecture decisions | [docs/infra/decisions.md](docs/infra/decisions.md) |
-| Testing                | [test/README.md](test/README.md)                   |
+| Testing                | [docs/infra/testing.md](docs/infra/testing.md)     |
 
 ---
 
