@@ -14,7 +14,6 @@
 │   └── session-changed
 ├── .changeset
 │   ├── config.json
-│   ├── fix-node-entry-points.md
 │   └── README.md
 ├── .claude
 │   ├── skills -> ../.agents/skills
