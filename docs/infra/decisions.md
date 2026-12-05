@@ -70,6 +70,24 @@ The remaining 2 were in `serialize-javascript` (CVE-2024-43796, CVE-2024-46981),
 
 ---
 
+## Decision: Test the packed package, build on Node 22, load on Node 18+
+
+**Status:** Adopted (2026-12-06, issue #34)
+
+**Context:**
+`numis@1.1.2` could not be loaded in Node with either `import` or `require`. Every test imported from `src/`, so nothing checked what npm users install.
+
+**Decision:**
+1. `test/package/` packs the real tarball, installs it into a temp project and loads it with `node` and `tsc` (NodeNext). It runs on every `npm test`.
+2. The ESM build uses `module: NodeNext`, so relative imports in `src/` must end in `.js`. `dist/cjs/package.json` marks the CJS build as CommonJS.
+3. The build tooling (`@rollup/plugin-terser` 1.0) needs Node 20+, but the built package still runs on Node 18. CI builds on Node 22 and loads the package on Node 18, 20, 22 and 24 through `NUMIS_CONSUMER_NODE`.
+
+**Consequences:**
+- `npm test` always does a full build first.
+- `engines` stays `>=18`; dropping Node 18 would be a user-facing change.
+
+---
+
 ## How to run security scans locally
 
 ```bash
