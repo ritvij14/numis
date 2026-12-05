@@ -38,11 +38,8 @@ git add .changeset/
 git commit -m "chore: add changeset for <description>"
 ```
 
-### 4. Merge the feature branch to `main`
-Open a PR, get review, and merge into `main`.
-
-### 5. Version bump (consume changesets)
-On the `main` branch (or via CI), run:
+### 4. Version bump on the PR branch (consume changesets)
+Never commit directly to `main`. Bump the version on the feature branch, as the last commit of the PR, so the merged `main` is exactly what gets published. Run:
 
 ```bash
 npx changeset version
@@ -55,15 +52,24 @@ What this does:
 - Updates `CHANGELOG.md` with the new entry.
 - Deletes the consumed `.changeset/*.md` files.
 
+`changeset version` does not touch `package-lock.json`. Sync its version field, and bump the version shown in `demo/index.html` (`softwareVersion`) and `demo/src/App.jsx` (the badge):
+
+```bash
+npm install --package-lock-only --ignore-scripts
+```
+
 Commit the automated version bump:
 
 ```bash
-git add package.json CHANGELOG.md .changeset/
+git add package.json package-lock.json CHANGELOG.md .changeset/ demo/index.html demo/src/App.jsx
 git commit -m "chore(release): bump version"
 ```
 
+### 5. Merge the PR to `main`
+Wait for CI to pass, then merge. `main` requires one approving review; the repo owner can bypass it (`gh pr merge <n> --merge --admin`).
+
 ### 6. Publish to npm
-Build first, then publish via Changesets (or manually):
+From an up-to-date `main`, in your own terminal. npm asks for a browser two-factor approval (`EOTP` plus a link), so publishing cannot finish from a non-interactive agent shell. Build first, then publish via Changesets (or manually):
 
 ```bash
 npm run build
@@ -71,6 +77,8 @@ npx changeset publish
 ```
 
 This runs `npm publish` for the package with the new version tag.
+
+After publishing, npm shows the new version as **Validating** (automated review) for a few minutes. Until that finishes, `npm view` and `npm install` return 404 for it.
 
 If you prefer plain npm:
 

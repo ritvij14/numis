@@ -3,7 +3,7 @@
 > **Auto-generated. Do not edit manually.**
 > Updated automatically after agent sessions via the shared `Stop` hook.
 > To regenerate manually: `bash scripts/generate-tree.sh`
-> Last generated: 2026-12-05 20:13:20 UTC
+> Last generated: 2026-12-05 21:16:46 UTC
 
 ---
 
@@ -34,7 +34,6 @@
 │   └── session-changed
 ├── .changeset
 │   ├── config.json
-│   ├── fix-node-entry-points.md
 │   └── README.md
 ├── .claude
 │   ├── skills -> ../.agents/skills
