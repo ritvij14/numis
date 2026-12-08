@@ -459,8 +459,10 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
   // Include negative variants: prefix with -, minus, negative, or parentheses notation
   // IMPORTANT: only match when a currency symbol or word is present — plain numbers
   // like "10 - 20" must NOT be captured as negative values.
+  // Numbers that continue in another format ("-€1.234,56") are left to the
+  // span patterns below, which keep the sign.
   const negativeSingleRegex =
-    /(?:^|(?<=\s))(?:[-−–—]|minus\s+|negative\s+|\()\s*(?:[$€£¥₹₽₩₺₣₱₦₴₸₫₪]\s*(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)|(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)\s*(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))\b/gi;
+    /(?:^|(?<=\s))(?:[-−–—]|minus\s+|negative\s+|\()\s*(?:[$€£¥₹₽₩₺₣₱₦₴₸₫₪]\s*(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?![.,']\d)|(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)\s*(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))\b/gi;
 
   let negMatch: RegExpExecArray | null;
   while ((negMatch = negativeSingleRegex.exec(input)) !== null) {

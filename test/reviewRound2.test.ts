@@ -22,6 +22,17 @@ describe("an ISO code between two numbers", () => {
   });
 });
 
+describe("negative amounts in European format keep their cents", () => {
+  test.each([
+    ["-€1.234,56", -1234.56, "EUR"],
+    ["minus €1.234,56", -1234.56, "EUR"],
+    ["-$1,234.56", -1234.56, "USD"],
+    ["-€5,50", -5.5, "EUR"],
+  ])("%s", (input, amount, currency) => {
+    expect(parseAll(input)).toMatchObject([{ raw: input, startIndex: 0, amount, currency }]);
+  });
+});
+
 describe("overflow in magnitude ranges", () => {
   test.each([
     "10000000000 mil to 20000000000 mil",
