@@ -10,6 +10,7 @@
  * - "50 through 100 USD"
  */
 
+import { getAllCurrencies } from "../currencyData.js";
 import { MoneyParseError } from "../errors.js";
 import type { RangeParseResult } from "../types.js";
 import { matchAbbreviation } from "./abbreviations.js";
@@ -53,6 +54,11 @@ export const MAGNITUDE_WORDS = ["thousand", "million", "billion", "trillion", "m
 
 /** Currency names that can follow an amount ("50 euros"). */
 export const CURRENCY_WORDS = ["dollars?", "euros?", "pounds?", "pesos?", "rupees?", "francs?", "dirhams?", "yen", "yuan"];
+
+/** Any real ISO 4217 code in uppercase, so words like "VAT" or "THE" do not count. */
+export const ISO_CODE = String.raw`(?:${getAllCurrencies()
+  .map((c) => c.code)
+  .join("|")})\b`;
 
 /** Currency symbols, including prefixed dollars such as "R$" and "C$". */
 export const CURRENCY_SYMBOL = String.raw`(?:[A-Z]{1,2}\$|[$€£¥₹₽₩₺₣₱₦₴₸₫₪])`;
