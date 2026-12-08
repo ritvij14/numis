@@ -134,8 +134,10 @@ export function findContextualRanges(input: string): ContextualRangeMatch[] {
   return found;
 }
 
+// Each side is a number or up to six words ("two hundred", "twenty-five").
+const MINOR_UNIT_SIDE = String.raw`(\d+(?:\.\d+)?|[a-z]+(?:-[a-z]+)?(?:\s+[a-z]+(?:-[a-z]+)?){0,5}?)`;
 const MINOR_UNIT_RANGE = new RegExp(
-  String.raw`^(\d+(?:\.\d+)?|[a-z]+)\s*(?:-|–|—|to|through)\s*(\d+(?:\.\d+)?|[a-z]+)\s+(${MINOR_UNIT_WORDS.join("|")})$`,
+  String.raw`^${MINOR_UNIT_SIDE}\s*(?:-|–|—|to|through)\s*${MINOR_UNIT_SIDE}\s+(${MINOR_UNIT_WORDS.join("|")})$`,
   "i"
 );
 
