@@ -347,6 +347,9 @@ parseMoney("$50", { defaultCurrency: "EUR" });
 - `"between $100 and $200"`
 - `"from $50 to $100"`
 - `"range of $50 - $100"`
+- `"between 1 and 2 million euros"` — a magnitude or currency after the second amount applies to both
+
+In `parseMoney`, `between X and Y` is a range only when the phrase has a currency or magnitude (`"between 2 and 5 days, fee $40"` gives $40).
 
 **Worded number ranges** — Written numbers:
 
@@ -359,7 +362,7 @@ parseMoney("$50", { defaultCurrency: "EUR" });
 - `"< 1,000 USD"` — with currency detection
 - `"> 50 dollars"` — currency from word
 
-Note: Currency symbol + comparison (e.g., `$< 30k`) is not supported.
+Note: Currency symbol + comparison (e.g., `$< 30k`) is not supported. In `parseAll`, a comparison needs a magnitude or a real currency (`"> 5 FPS"` is ignored).
 
 #### Output Format
 
@@ -474,7 +477,7 @@ parseAll("between $100 and $200");
 
 #### Implementation
 
-- **Main module**: `src/patterns/ranges.ts` — Contains `matchRange()`, `parseRange()`, `matchComparisonOperator()`, `parseComparisonOperator()`, and `parseSingleValue()` functions
+- **Main module**: `src/patterns/ranges.ts` — Contains `matchRange()`, `parseRange()`, `matchComparisonOperator()`, `parseComparisonOperator()`, `parseSingleValue()` and `findContextualRanges()` (the `between`/`from`/`range of` phrases, shared by `parseMoney` and `parseAll`) functions
 - **Integration**: Range and comparison detection is integrated into `src/regexPipeline.ts` for `parseMoney()` and `src/parseAll.ts` for `parseAll()`
 - **Range separators**: Regex pattern `/\s*(?:-|–|—|to|through)\s*/i` matches hyphen, en-dash, em-dash, "to", and "through"
 - **Comparison operators**: Regex pattern `/^(<|>)(\s*)(.+)/` matches `<` or `>` with optional whitespace and a value

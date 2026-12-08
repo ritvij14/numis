@@ -43,7 +43,7 @@ parseMoney("The total is $49.99");
 // => { original: "The total is $49.99", amount: 49.99, currency: "USD" }
 ```
 
-`parseMoney()` returns **only the first** amount it finds. If the text can contain several amounts, use `parseAll()`.
+`parseMoney()` returns **only one** amount. If the text can contain several amounts, use `parseAll()`.
 
 ### Multiple Values
 
@@ -105,7 +105,7 @@ parseAll("Price is $100-$200 or $500");
 
 ### parseMoney(text, options?)
 
-Extracts **one** monetary value from text. When the text contains several amounts, only the first one is returned; the others are ignored. Use [`parseAll()`](#parsealltext) to get every amount.
+Extracts **one** monetary value from text. When the text contains several amounts, only one is returned and the others are ignored. It is usually the first, but some formats take priority (`"$5 and 10k"` gives 10,000). Use [`parseAll()`](#parsealltext) to get every amount.
 
 ```ts
 parseMoney("Base: $100, shipping: $10-$20, tax: $8");
@@ -279,7 +279,7 @@ Use `defaultCurrency` option to handle this.
 
 ### Only One Amount from parseMoney
 
-`parseMoney()` stops at the first amount. For text with several amounts, use `parseAll()`:
+`parseMoney()` returns one amount, usually the first. For text with several amounts, use `parseAll()`:
 
 ```ts
 parseMoney("$5 for coffee and $3 for tea");
@@ -298,7 +298,9 @@ parseAll("I'll be there in one hour");
 // => [{ raw: "one", amount: 1, ... }]
 ```
 
-If this matters, ignore results whose `currency` is `undefined`.
+If this matters, ignore results whose `currency` is `undefined`, or, when you pass `defaultCurrency`, results with `currencyWasDefault: true`.
+
+Slang words on their own are read as amounts too, and these do have a currency: `parseAll("The buck stops here")` gives 1 USD.
 
 ### Input Length Limit
 
@@ -320,7 +322,7 @@ parseMoney("€1.500");  // European symbol → 1,500
 parseMoney("$1.500");  // US symbol → 1.5
 ```
 
-In euros, a dot followed by exactly three digits is always read as thousands (`€1.500`, `1.500 €`, `1.500 EUR`, `1.500 euros`), because euro amounts have two decimals. So `€1.799` (a fuel price written English-style) is read as 1,799.
+In euros, a dot followed by exactly three digits is read as thousands (`€1.500`, `1.500 €`, `1.500 EUR`, `1.500 euros`), because euro amounts have two decimals. Numbers starting with `0.` stay decimals (`€0.285` = 0.285). So `€1.799` (a fuel price written English-style) is read as 1,799.
 
 Use clear formats: `$1,500.00` or `€1.500,00`.
 

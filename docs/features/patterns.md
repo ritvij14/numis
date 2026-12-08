@@ -272,11 +272,18 @@ Range patterns are placed BEFORE single-value patterns in `MONETARY_PATTERNS` to
 2. **ISO code ranges:** `USD 500 - USD 1000`
 3. **Magnitude ranges:** `10k - 1M`, `5 million to 10 million`
 4. **Contextual ranges:** `between $100 and $200`, `from $50 to $100`
-5. **Comparisons:** `< 30k`, `> 2 Million USD` (need a magnitude or currency, so `x > 5` is ignored)
+5. **Comparisons:** `< 30k`, `> 2 Million USD` (need a magnitude or a real currency, so `x > 5` and `> 5 FPS` are ignored)
 6. **Word ranges:** `ten to twenty bucks`, `10 to 20 dollars`
 7. Single-value patterns (symbol, ISO code, word, magnitude, contextual)
 
 The first five range types are found by `findRangeMatches()` and the `between/from` pass; the main loop runs the rest in array order and skips anything overlapping an earlier match.
+
+**2026-12-08:**
+- `findContextualRanges()` in `ranges.ts` finds `between X and Y` / `from X to Y` / `range of X to Y` for both `parseAll` and `parseMoney`. Each side is at most 40 characters and starts with a non-space, so long whitespace cannot cause slow backtracking. A magnitude or currency word after the second amount is included and applies to the whole range (`between 1 and 2 million euros` = 1M–2M EUR).
+- `parseMoney` treats `between X and Y` as a range only when that phrase has a currency or magnitude, so `between 2 and 5 days, fee $40` gives $40.
+- Each pattern's `parser(match, options)` receives the `parseAll` options and passes them to `parseMoney`, so ambiguous symbols resolve the same way (`$50` with `defaultCurrency: "CAD"` is CAD).
+- A sign right before a match (`-50 €`, `minus 50€`) is included in it.
+- An ISO code right after a number belongs to that number (`50 EUR 20 USD`), unless the number has its own code (`USD 50 EUR 20`).
 
 **2026-12-06:** Comparison, word-range and all single-value patterns now only locate the text; the value comes from `parseMoney()` on the matched span (`parseSpan()`), so `parseAll` and `parseMoney` agree on European formats (`€1.234,56`), prefixed dollars (`R$150`), trailing symbols (`100 €`), slang (`30 bucks`, `a tenner`), minor units (`75 cents`), compounds (`a dollar and 23 cents`) and worded amounts (`half a million dollars`). Bare number words are found too (`one hour` → 1), except hyphenated compounds like `ten-year`. Bare `grand` needs a quantity (`2 grand`, `a grand`) so `grand total` is ignored.
 
