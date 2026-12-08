@@ -88,9 +88,10 @@ export interface ContextualRangeMatch {
 // No `i` flag, so that prefix must be a real uppercase code: "USD", not "ten" or "THE".
 const CONTEXTUAL_RANGE_SOURCE = String.raw`\b(?:${anyCase(["between", "from"])}|${anyCase(["range"])}\s+${anyCase(["of"])})\s+(\S.{0,39}?)\s+(?:${anyCase(["and", "to", "through"])})\s+((?:(?:${ISO_CODE}|[A-Za-z]{0,2}[^\w\s]{1,2})\s+)?\S.{0,39}?)(?=\s|$|,(?!\d)|\.(?!\d)|;)`;
 const TRAILING_MAGNITUDE = new RegExp(String.raw`^\s+(?:${MAGNITUDE_WORDS.join("|")})\b`, "i");
-// "grand" is left out: it multiplies like a magnitude ("5 and 10 grand").
+// "grand", "fiver" and "tenner" are left out: they multiply the number
+// before them only ("2 and 3 tenners" would be 2–30).
 const TRAILING_UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS].filter(
-  (word) => !word.startsWith("grand")
+  (word) => !/^(?:grand|fiver|tenner)/.test(word)
 );
 const TRAILING_CURRENCY = [
   new RegExp(String.raw`^\s+(?:${TRAILING_UNIT_WORDS.join("|")})\b`, "i"),
