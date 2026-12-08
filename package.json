@@ -26,7 +26,7 @@
     "build": "npm run clean && npm run build:esm && npm run build:cjs && npm run build:umd",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "jest",
-    "redos-scan": "node scripts/redos-scanner.cjs",
+    "redos-scan": "node scripts/redos-inventory.cjs && node scripts/redos-scanner.cjs",
     "prepare": "npm run build",
     "dev:demo": "npm --prefix demo run dev",
     "build:demo": "npm --prefix demo run build"

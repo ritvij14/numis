@@ -88,7 +88,13 @@ npx jest --watch
 
 # Run only the package tests, loading the package with another Node binary
 NUMIS_CONSUMER_NODE="$(nvm which 18)" npx jest test/package
+
+# ReDoS check: rebuilds docs/infra/redos-inventory.md from src/, then writes
+# docs/infra/redos-scanner-report.md
+npm run redos-scan
 ```
+
+The scanner cannot run regexes built at runtime (`new RegExp(...)` from pieces). `test/redosPublicApi.test.ts` times those through `parseAll` and `parseMoney` with 5,000-character inputs; add a payload there when you add such a regex.
 
 ---
 

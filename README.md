@@ -262,6 +262,8 @@ try {
 }
 ```
 
+`parseAll()` throws too, for the whole text, if any one amount in it is too large; the other amounts are not returned. Wrap it in `try`/`catch` when the text comes from users.
+
 ---
 
 ## Common Gotchas

@@ -256,6 +256,11 @@ const comparisonDetectionStep: PipelineStep = (input, ctx) => {
   return out;
 };
 
+const NUMBER_WITH_MAGNITUDE = new RegExp(
+  String.raw`\d\s*(?:[kmb]|${MAGNITUDE_WORDS.join("|")})\b`,
+  "i"
+);
+
 /** 1) Range detection step - runs before numeric detection to identify range expressions */
 const rangeDetectionStep: PipelineStep = (input, ctx) => {
   const out = clone(ctx);
@@ -267,10 +272,7 @@ const rangeDetectionStep: PipelineStep = (input, ctx) => {
   );
   if (between) {
     const betweenResult = matchRange(`${between.left} - ${between.right}`, ctx.defaultCurrency);
-    const hasMagnitude = new RegExp(
-      String.raw`\d\s*(?:[kmb]|${MAGNITUDE_WORDS.join("|")})\b`,
-      "i"
-    ).test(`${between.left} ${between.right}`);
+    const hasMagnitude = NUMBER_WITH_MAGNITUDE.test(`${between.left} ${between.right}`);
     if (betweenResult && (betweenResult.currency || hasMagnitude)) {
       out.isRange = true;
       out.min = betweenResult.min ?? undefined;
