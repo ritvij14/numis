@@ -8,6 +8,7 @@
 import { getCurrencyByCode } from "../currencyData.js";
 import { getNameToCodeMap } from "../currencyMapBuilder.js";
 import { ValueOverflowError } from "../errors.js";
+import { isEuroThousands } from "./regionalFormats.js";
 import {
   parseWordedNumber,
   parseFractionalWordedNumber,
@@ -178,7 +179,10 @@ export function parseContextualPhrase(input: string): ContextualParseResult {
   }
 
   const majorAmountTokens = tokens.slice(0, currencyIndex);
-  const majorAmount = parseAmountTokens(majorAmountTokens);
+  const majorAmount =
+    majorAmountTokens.length === 1 && isEuroThousands(majorAmountTokens[0], currencyCode)
+      ? parseFloat(majorAmountTokens[0].replace(".", ""))
+      : parseAmountTokens(majorAmountTokens);
 
   // Check for optional minor part
   let value = majorAmount;

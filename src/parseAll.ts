@@ -371,7 +371,7 @@ export function parseAll(input: string): MonetaryExpression[] {
   // First, handle contextual phrase ranges: "between X and Y", "from X to Y"
   // Use a generous capture and let parseMoney extract the actual value+currency
   const contextualRangeRegex =
-    /\b(?:between|from|range\s+of)\s+(.{1,40}?)\s+(?:and|to|through)\s+(.{1,40}?)(?=\s|$|,|\.|;)/gi;
+    /\b(?:between|from|range\s+of)\s+(.{1,40}?)\s+(?:and|to|through)\s+(.{1,40}?)(?=\s|$|,(?!\d)|\.(?!\d)|;)/gi;
   const trailingMagnitudeRegex = new RegExp(String.raw`^\s*(?:${MAG_WORDS.join("|")})\b`, "i");
   let match: RegExpExecArray | null;
 

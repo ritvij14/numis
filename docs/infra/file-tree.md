@@ -3,7 +3,7 @@
 > **Auto-generated. Do not edit manually.**
 > Updated automatically after agent sessions via the shared `Stop` hook.
 > To regenerate manually: `bash scripts/generate-tree.sh`
-> Last generated: 2026-12-08 08:44:42 UTC
+> Last generated: 2026-12-08 09:31:42 UTC
 
 ---
 
@@ -34,6 +34,7 @@
 │   └── session-changed
 ├── .changeset
 │   ├── config.json
+│   ├── euro-thousands.md
 │   ├── magnitude-abbreviations.md
 │   ├── parse-all-coverage.md
 │   └── README.md
@@ -179,6 +180,7 @@
 │   ├── decimalMagnitude.test.ts
 │   ├── defaultCurrency.test.ts
 │   ├── errors.test.ts
+│   ├── euroThousands.test.ts
 │   ├── examplePrompts.test.ts
 │   ├── lazyInit.test.ts
 │   ├── magnitudeAbbreviations.test.ts

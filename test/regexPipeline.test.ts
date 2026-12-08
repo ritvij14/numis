@@ -411,13 +411,12 @@ describe("RegexPipeline", () => {
       expect(result.amount).toBeCloseTo(1.23);
     });
 
-    test("should handle single period with 3 digits as decimal (ambiguous case)", () => {
+    test("should read single period with 3 digits as thousands in euros, decimal otherwise", () => {
       const pipeline = RegexPipeline.default();
 
-      // Single period with 3 digits is now treated as decimal (US format)
-      // This is ambiguous, but decimal is the default for single period
+      // Euro amounts have 2 decimals and euro countries write thousands with a dot
       const euroResult = pipeline.run("€1.500");
-      expect(euroResult.amount).toBeCloseTo(1.5);
+      expect(euroResult.amount).toBe(1500);
 
       const dollarResult = pipeline.run("$1.500");
       expect(dollarResult.amount).toBeCloseTo(1.5);

@@ -200,6 +200,7 @@ Locale-specific number formats.
 - European: `.` = thousands, `,` = decimal
 - US/UK: `,` = thousands, `.` = decimal
 - Swiss: `'` = thousands
+- **2026-12-06:** A single dot followed by exactly 3 digits is a decimal point (`$1.500` = 1.5, `1.500 KWD` = 1.5), except in euros, where it is a thousands separator (`€1.500`, `1.500 €`, `EUR 1.500`, `1.500 euros` = 1,500). Rule lives in `isEuroThousands()`, used by `detectRegionalFormat()` and `parseContextualPhrase()`. Trade-off: English-style 3-decimal euro figures (`€1.799` fuel price) become 1,799.
 
 ### numbersWithSeparators.ts
 

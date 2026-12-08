@@ -113,9 +113,10 @@ const REGIONAL_SYMBOL_REGEX = buildRegionalSymbolRegex();
  * 4. Indian format has specific grouping pattern (xx,xx,xxx)
  *
  * @param numberStr - The number string to analyze
+ * @param currencyCode - Optional ISO code of the amount, used to read "1.500" in euros as 1,500
  * @returns The detected format configuration
  */
-export function detectRegionalFormat(numberStr: string): FormatConfig {
+export function detectRegionalFormat(numberStr: string, currencyCode?: string): FormatConfig {
   const hasComma = numberStr.includes(',');
   const hasPeriod = numberStr.includes('.');
   const hasApostrophe = numberStr.includes("'");
@@ -189,6 +190,10 @@ export function detectRegionalFormat(numberStr: string): FormatConfig {
       return { thousandsSeparator: '.', decimalSeparator: ',', type: 'eu' };
     }
 
+    if (isEuroThousands(numberStr, currencyCode)) {
+      return { thousandsSeparator: '.', decimalSeparator: ',', type: 'eu' };
+    }
+
     // Single period - check if it looks like a decimal
     const match = numberStr.match(/\.(\d+)$/);
     if (match) {
@@ -209,6 +214,15 @@ export function detectRegionalFormat(numberStr: string): FormatConfig {
 
   // No separators - default to US format
   return { thousandsSeparator: ',', decimalSeparator: '.', type: 'us' };
+}
+
+/**
+ * True for a euro amount written with one dot and exactly three digits after it
+ * ("1.500", "12.500"). Euro amounts have 2 decimal places and most euro
+ * countries write thousands with a dot, so this is 1,500, not 1.5.
+ */
+export function isEuroThousands(numberStr: string, currencyCode?: string): boolean {
+  return currencyCode === 'EUR' && /^\d{1,3}\.\d{3}$/.test(numberStr);
 }
 
 /**
@@ -288,23 +302,6 @@ export function parseRegionalFormat(input: string, defaultCurrency?: string): Re
     throw new Error(`Invalid regional format pattern: "${input}"`);
   }
 
-  // Detect the regional format
-  const formatConfig = detectRegionalFormat(amountStr);
-
-  // Normalize and parse the amount
-  const amount = normalizeRegionalNumber(amountStr, formatConfig);
-
-  if (isNaN(amount)) {
-    throw new Error(`Failed to parse amount: "${amountStr}"`);
-  }
-
-  // Check for overflow
-  if (amount > Number.MAX_SAFE_INTEGER) {
-    throw new ValueOverflowError(
-      `Amount ${amount} exceeds maximum safe integer (${Number.MAX_SAFE_INTEGER})`
-    );
-  }
-
   // Map symbol to currency code(s)
   const possibleCurrencies = CURRENCY_SYMBOL_MAP[symbol]
     || CURRENCY_SYMBOL_MAP[symbol.toUpperCase()]
@@ -328,6 +325,23 @@ export function parseRegionalFormat(input: string, defaultCurrency?: string): Re
   const currencyInfo = getCurrencyByCode(currencyCode);
   if (!currencyInfo) {
     throw new Error(`Currency code ${currencyCode} not found in currency database`);
+  }
+
+  // Detect the regional format
+  const formatConfig = detectRegionalFormat(amountStr, currencyCode);
+
+  // Normalize and parse the amount
+  const amount = normalizeRegionalNumber(amountStr, formatConfig);
+
+  if (isNaN(amount)) {
+    throw new Error(`Failed to parse amount: "${amountStr}"`);
+  }
+
+  // Check for overflow
+  if (amount > Number.MAX_SAFE_INTEGER) {
+    throw new ValueOverflowError(
+      `Amount ${amount} exceeds maximum safe integer (${Number.MAX_SAFE_INTEGER})`
+    );
   }
 
   return {

@@ -14,6 +14,7 @@
 │   └── session-changed
 ├── .changeset
 │   ├── config.json
+│   ├── euro-thousands.md
 │   ├── magnitude-abbreviations.md
 │   ├── parse-all-coverage.md
 │   └── README.md
@@ -87,6 +88,7 @@
 │   ├── decimalMagnitude.test.ts
 │   ├── defaultCurrency.test.ts
 │   ├── errors.test.ts
+│   ├── euroThousands.test.ts
 │   ├── examplePrompts.test.ts
 │   ├── lazyInit.test.ts
 │   ├── magnitudeAbbreviations.test.ts

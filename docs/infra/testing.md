@@ -42,6 +42,7 @@ Each pattern parser has its own dedicated test file:
 | `decimalMagnitude.test.ts` | Decimal multipliers (0.5m = 500k) |
 | `magnitudeAbbreviations.test.ts` | Magnitude abbreviations mil, mill, mln, mio, bil, bln |
 | `parseAllCoverage.test.ts` | Every README format found by `parseAll`, plus non-money text that must stay empty |
+| `euroThousands.test.ts` | `€1.500` = 1,500 in euros; `$1.500` and `1.500 KWD` stay 1.5 |
 | `property.test.ts` | Property-based tests using fast-check |
 
 ### Demo Application Tests

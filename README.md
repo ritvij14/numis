@@ -313,6 +313,8 @@ parseMoney("€1.500");  // European symbol → 1,500
 parseMoney("$1.500");  // US symbol → 1.5
 ```
 
+In euros, a dot followed by exactly three digits is always read as thousands (`€1.500`, `1.500 €`, `1.500 EUR`, `1.500 euros`), because euro amounts have two decimals. So `€1.799` (a fuel price written English-style) is read as 1,799.
+
 Use clear formats: `$1,500.00` or `€1.500,00`.
 
 ---
