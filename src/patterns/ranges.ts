@@ -47,7 +47,9 @@ export interface SingleValueParseResult {
  * The regex itself is only used for detection; actual splitting is done
  * with trim() + a fixed-character class.
  */
-export const rangeSeparatorRegex: RegExp = /(?:-|–|—|to|through)/i;
+// "to" and "through" must not touch other letters ("TOP", "Toronto"), but
+// may touch digits ("10to20").
+export const rangeSeparatorRegex: RegExp = /(?:-|–|—|(?<![a-z])(?:to|through)(?![a-z]))/i;
 
 /** Magnitude words that can follow a number ("5 million", "2 bln"). */
 export const MAGNITUDE_WORDS = ["thousand", "million", "billion", "trillion", "mn", "bn", "mill", "mil", "mln", "mio", "bil", "bln"];
