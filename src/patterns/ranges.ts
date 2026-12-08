@@ -25,6 +25,7 @@ import { matchSymbol } from "./symbols.js";
 import {
   matchFractionalWordedNumber,
   matchWordedNumber,
+  NUMBER_WORDS,
 } from "./wordedNumbers.js";
 
 /**
@@ -89,6 +90,12 @@ export interface ContextualRangeMatch {
 // The second side may start with an ISO code or symbol such as "USD " or "R$ ".
 // No `i` flag, so that prefix must be a real uppercase code: "USD", not "ten" or "THE".
 const CONTEXTUAL_RANGE_SOURCE = String.raw`\b(?:${anyCase(["between", "from"])}|${anyCase(["range"])}\s+${anyCase(["of"])})\s+(\S.{0,39}?)\s+(?:${anyCase(["and", "to", "through"])})\s+((?:(?:${ISO_CODE}|[A-Za-z]{0,2}[^\w\s]{1,2})\s+)?\S.{0,39}?)(?=\s|$|,(?!\d)|\.(?!\d)|;)`;
+// A worded second amount continues past the first word: "two hundred and fifty".
+const ENDS_WITH_NUMBER_WORD = new RegExp(String.raw`\b(?:${NUMBER_WORDS.join("|")})$`, "i");
+const TRAILING_NUMBER_WORDS = new RegExp(
+  String.raw`^(?:\s+(?:and\s+)?(?:${NUMBER_WORDS.join("|")})\b(?!-)){1,8}`,
+  "i"
+);
 const TRAILING_MAGNITUDE = new RegExp(String.raw`^\s+(?:${MAGNITUDE_WORDS.join("|")})\b`, "i");
 const TRAILING_UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS];
 const TRAILING_CURRENCY = [
@@ -105,6 +112,13 @@ export function findContextualRanges(input: string): ContextualRangeMatch[] {
   while ((match = regex.exec(input)) !== null) {
     let end = match.index + match[0].length;
     let right = match[2];
+    const moreWords = ENDS_WITH_NUMBER_WORD.test(right)
+      ? input.slice(end).match(TRAILING_NUMBER_WORDS)?.[0]
+      : undefined;
+    if (moreWords) {
+      right += moreWords;
+      end += moreWords.length;
+    }
     const magnitude = input.slice(end).match(TRAILING_MAGNITUDE)?.[0];
     if (magnitude) {
       right += magnitude;
