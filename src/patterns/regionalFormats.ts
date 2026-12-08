@@ -220,9 +220,10 @@ export function detectRegionalFormat(numberStr: string, currencyCode?: string): 
  * True for a euro amount written with one dot and exactly three digits after it
  * ("1.500", "12.500"). Euro amounts have 2 decimal places and most euro
  * countries write thousands with a dot, so this is 1,500, not 1.5.
+ * A leading zero ("0.285") is always a decimal.
  */
 export function isEuroThousands(numberStr: string, currencyCode?: string): boolean {
-  return currencyCode === 'EUR' && /^\d{1,3}\.\d{3}$/.test(numberStr);
+  return currencyCode === 'EUR' && /^[1-9]\d{0,2}\.\d{3}$/.test(numberStr);
 }
 
 /**

@@ -41,7 +41,7 @@ describe("parseMoney: 'between' is a range only when it is about money", () => {
   });
 });
 
-describe.skip("euro thousands rule skips amounts below 1", () => {
+describe("euro thousands rule skips amounts below 1", () => {
   test.each([
     ["€0.285", 0.285],
     ["0.285 euros", 0.285],
