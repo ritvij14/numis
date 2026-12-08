@@ -111,7 +111,7 @@ const UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS];
 const BARE_SLANG_WORDS = SLANG_WORDS.filter((w) => !w.startsWith("grand"));
 const CENTS_WORDS = ["ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const RANGE_SEPARATOR = String.raw`(?:-|–|—|to|through)`;
-const SIGN_BEFORE_AMOUNT = /(?:^|\s)([-−]|(?:minus|negative)\s+)$/i;
+const SIGN_BEFORE_AMOUNT = /(?:^|\s)([-−–—(]|(?:minus|negative)\s+)$/i;
 
 // Case-sensitive pieces (no `i` flag): optional magnitude and a trailing unit.
 const MAG_CS = String.raw`(?:\s*(?:${anyCase(MAG_WORDS)})\b|(?:${anyCase(MAG_LETTERS)})\b)`;
@@ -516,7 +516,7 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
 
     while ((match = regex.exec(input)) !== null) {
       let startIndex = match.index;
-      const endIndex = startIndex + match[0].length;
+      let endIndex = startIndex + match[0].length;
 
       // Skip if this position overlaps with a range we already found
       if (isOverlapping(startIndex, endIndex, processedRanges)) {
@@ -525,8 +525,15 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
 
       // A sign right before the amount ("-50 €", "minus 50€") belongs to it
       const sign = input.slice(0, startIndex).match(SIGN_BEFORE_AMOUNT);
-      if (sign && !isOverlapping(startIndex - sign[1].length, startIndex, processedRanges)) {
+      // "(€5)" is negative only with the closing bracket right after the amount
+      const bracketed = sign?.[1] === "(";
+      if (
+        sign &&
+        (!bracketed || input[endIndex] === ")") &&
+        !isOverlapping(startIndex - sign[1].length, startIndex, processedRanges)
+      ) {
         startIndex -= sign[1].length;
+        if (bracketed) endIndex++;
       }
       const raw = input.slice(startIndex, endIndex);
 
