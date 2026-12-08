@@ -102,7 +102,8 @@ const UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS];
 const BARE_SLANG_WORDS = SLANG_WORDS.filter((w) => !w.startsWith("grand"));
 const CENTS_WORDS = ["ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const RANGE_SEPARATOR = String.raw`(?:-|–|—|to|through)`;
-const SIGN_BEFORE_AMOUNT = /(?:^|\s)([-−–—]|(?:minus|negative)\s+)$/i;
+// A sign may follow an opening bracket: "(-$50)" is negative, "($50)" is not.
+const SIGN_BEFORE_AMOUNT = /(?:^|[\s(])([-−–—]|(?:minus|negative)\s+)$/i;
 
 // Case-sensitive pieces (no `i` flag): optional magnitude and a trailing unit.
 const MAG_CS = String.raw`(?:\s*(?:${anyCase(MAG_WORDS)})\b|(?:${anyCase(MAG_LETTERS)})\b)`;
@@ -455,7 +456,7 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
   // Numbers that continue in another format ("-€1.234,56") are left to the
   // span patterns below, which keep the sign.
   const negativeSingleRegex =
-    /(?:^|(?<=\s))(?:[-−–—]|minus\s+|negative\s+)\s*(?:[$€£¥₹₽₩₺₣₱₦₴₸₫₪]\s*(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?![.,']\d)|(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)\s*(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))\b/gi;
+    /(?:^|(?<=[\s(]))(?:[-−–—]|minus\s+|negative\s+)\s*(?:[$€£¥₹₽₩₺₣₱₦₴₸₫₪]\s*(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?![.,']\d)|(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)\s*(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))\b/gi;
 
   let negMatch: RegExpExecArray | null;
   while ((negMatch = negativeSingleRegex.exec(input)) !== null) {

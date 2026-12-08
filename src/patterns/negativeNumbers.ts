@@ -20,12 +20,14 @@ export interface NegativeDetectionResult {
  * @param input The text to check for negative indicators
  * @returns Detection result with isNegative flag and optionally cleaned input
  */
+// A bracket is not a sign itself, but a sign inside one still counts: "(-$50)".
+const NEGATIVE_PREFIX = /^\(?\s*(?:[-−–—]|minus\b|negative\b)\s*/i;
+
 export function detectNegative(input: string): NegativeDetectionResult {
   const trimmed = input.trim();
 
   // Pattern matches these at the start of the string (with optional whitespace)
-  const prefixPattern = /^(?:[-−–—]|minus\b|negative\b)\s*/i;
-  const prefixMatch = prefixPattern.exec(trimmed);
+  const prefixMatch = NEGATIVE_PREFIX.exec(trimmed);
   if (prefixMatch) {
     return {
       isNegative: true,
@@ -46,7 +48,7 @@ export function detectNegative(input: string): NegativeDetectionResult {
  */
 export function hasNegativePrefix(input: string): boolean {
   const trimmed = input.trim();
-  return /^(?:[-−–—]|minus\b|negative\b)\s*/i.test(trimmed);
+  return NEGATIVE_PREFIX.test(trimmed);
 }
 
 /**
