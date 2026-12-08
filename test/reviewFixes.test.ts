@@ -66,8 +66,8 @@ describe("parseAll keeps the minus sign before a trailing symbol", () => {
   });
 });
 
-describe.skip("overflow with magnitude words", () => {
-  test.each(["$10000000000 million", "10000000000 million dollars", "€9000000 billion"])(
+describe("overflow with magnitude words", () => {
+  test.each(["$10000000000 million", "9999999999 million dollars", "€90000000 billion"])(
     "%s throws ValueOverflowError",
     (input) => {
       expect(() => parseMoney(input)).toThrow(ValueOverflowError);

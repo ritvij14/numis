@@ -129,6 +129,16 @@ export class RegexPipeline {
       ctx.amount = -Math.abs(ctx.amount);
     }
 
+    // Steps check their own numbers, but a magnitude word can multiply a safe
+    // number past the limit ("$10000000000 million")
+    for (const value of [ctx.amount, ctx.min, ctx.max]) {
+      if (value !== undefined && value !== null && Math.abs(value) > Number.MAX_SAFE_INTEGER) {
+        throw new ValueOverflowError(
+          `Number ${value} exceeds maximum safe integer (${Number.MAX_SAFE_INTEGER})`
+        );
+      }
+    }
+
     return ctx;
   }
 

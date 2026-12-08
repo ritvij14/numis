@@ -306,7 +306,9 @@ export function matchContextualPhrase(
           ...result,
           raw: tokens.slice(start, start + rawLen).join(" "),
         };
-      } catch {
+      } catch (error) {
+        // Dropping the number would turn "9999999999 million dollars" into 1 million
+        if (error instanceof ValueOverflowError) throw error;
         // Try shifting start one token later (narrowing prefix)
         continue;
       }
