@@ -15,3 +15,7 @@
 - `parseAll("-€1.234,56")` and `"–€1.234,56"` give -1234.56 (they gave -1234).
 - **Behaviour change:** brackets are no longer a minus sign in `parseMoney` or `parseAll`. `"($50)"` gives 50 (it gave -50), so text like `"Monthly downloads (2 million)"` or `"Fee (€50 estimate)"` is not read as negative. Use `-`, `minus` or `negative` for negative amounts.
 - `parseAll("1 2 dollars")` reports `"2 dollars"` at index 2, not the whole text.
+- **Behaviour change:** a multiplier after a range applies to both numbers when the first stays smaller: `"5 to 10 grand"` = 5,000–10,000 USD (was 5–10,000), `"between 2 and 3 tenners"` = 20–30 GBP, `"1 - 2 grand"` = 1,000–2,000. `"$500 to 2 million"` = 500–2,000,000 (`parseAll` threw, `parseMoney` gave 2,000,000).
+- `"between five and two hundred dollars"` = 5–200 USD (was 2–5 or 700).
+- `parseMoney("between 1 and 2 TOP")` and `"5 - 10 Toronto dollars"` are ranges: "to" inside a word no longer splits a range.
+- `parseAll("€10,50 - €20,00")` and `"$1 - 3 million"` are ranges (10.50–20.00 EUR, 1M–3M USD).

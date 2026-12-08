@@ -285,7 +285,11 @@ The first five range types are found by `findRangeMatches()` and the `between/fr
 - A sign right before a match (`-50 €`, `minus 50€`) is included in it.
 - An ISO code between two numbers belongs to the number after it (`Invoice 2025 USD 1,200` = USD 1,200), unless that number has its own real ISO code after it (`50 EUR 20 USD`, `1 EUR 2 EUR 3 EUR`). Capitalised words such as `VAT` or `PER` do not count (`ISO_CODE` in `ranges.ts` lists every ISO 4217 code).
 - The second side of a phrase range may start only with a real ISO code or symbol (`between USD 5 and USD 10`), so `from 2019 to the 2023 season` is not a range and `between five and ten dollars` is 5–10 USD. The phrase regex has no `i` flag; its keywords use `anyCase()`.
-- The currency after a phrase range can be any currency word, slang, minor unit, ISO 4217 code or symbol (`between 100 and 200 PKR`). `grand`, `fiver` and `tenner` are left out because they multiply.
+- The currency after a phrase range can be any currency word, slang, minor unit, ISO 4217 code or symbol (`between 100 and 200 PKR`, `between 2 and 3 tenners`).
+- A worded second amount is read in full (`between five and two hundred dollars` = 5–200 USD).
+- `spreadMultiplier()` in `ranges.ts`: a magnitude or `grand`/`fiver`/`tenner` after the second number also multiplies the first, unless the first has its own or would become the larger one (`5 to 10 grand` = 5,000–10,000, `900 to 2 grand` = 900–2,000, `$500 to 2 million` = 500–2,000,000). Both numbers must be digits.
+- `rangeSeparatorRegex`: `to`/`through` do not split inside words (`TOP`, `Toronto`) but may touch digits (`10to20`).
+- `parseAll` symbol ranges share `SYMBOL_RANGE`, which reads European/Swiss numbers and a magnitude on each side (`€10,50 - €20,00`, `$1 - 3 million`).
 - In `parseAll`, a `-`, `−`, `–`, `—`, `minus` or `negative` right before the amount makes it negative (`–€5,50` = -5.5). Brackets do not (`(€50)` = 50) in either function.
 - `matchRange(input, defaultCurrency?)` reads minor-unit ranges (`5 to 10 cents` = 0.05–0.10 USD, or the default currency).
 - Number words and magnitudes join into one amount, bare digits do not (`1 2 dollars` is `2 dollars`).
