@@ -55,6 +55,16 @@ export const MAGNITUDE_WORDS = ["thousand", "million", "billion", "trillion", "m
 /** Currency names that can follow an amount ("50 euros"). */
 export const CURRENCY_WORDS = ["dollars?", "euros?", "pounds?", "pesos?", "rupees?", "francs?", "dirhams?", "yen", "yuan"];
 
+/**
+ * Case-insensitive alternation that works without the `i` flag, so patterns
+ * using it can still require uppercase ISO codes ("50 EUR" but not "5 for").
+ */
+export function anyCase(words: string[]): string {
+  return words
+    .map((w) => w.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`))
+    .join("|");
+}
+
 /** Any real ISO 4217 code in uppercase, so words like "VAT" or "THE" do not count. */
 export const ISO_CODE = String.raw`(?:${getAllCurrencies()
   .map((c) => c.code)
@@ -75,9 +85,8 @@ export interface ContextualRangeMatch {
 // Each side starts with a non-space and is at most 40 characters, so inputs
 // like "between" followed by thousands of spaces cannot backtrack badly.
 // The second side may start with an ISO code or symbol such as "USD " or "R$ ".
-const CONTEXTUAL_RANGE_SOURCE = String.raw`\b(?:between|from|range\s+of)\s+(\S.{0,39}?)\s+(?:and|to|through)\s+((?:([a-z]{3}|[a-z]{0,2}[^\w\s]{1,2})\s+)?\S.{0,39}?)(?=\s|$|,(?!\d)|\.(?!\d)|;)`;
-// The regex is case-insensitive, so a letter prefix is checked here: "USD", not "the".
-const PREFIX_IS_ALLOWED = /^(?:[A-Z]{3}|[A-Za-z]{0,2}[^\w\s]{1,2})$/;
+// No `i` flag, so that prefix must be a real uppercase code: "USD", not "ten" or "THE".
+const CONTEXTUAL_RANGE_SOURCE = String.raw`\b(?:${anyCase(["between", "from"])}|${anyCase(["range"])}\s+${anyCase(["of"])})\s+(\S.{0,39}?)\s+(?:${anyCase(["and", "to", "through"])})\s+((?:(?:${ISO_CODE}|[A-Za-z]{0,2}[^\w\s]{1,2})\s+)?\S.{0,39}?)(?=\s|$|,(?!\d)|\.(?!\d)|;)`;
 const TRAILING_MAGNITUDE = new RegExp(String.raw`^\s+(?:${MAGNITUDE_WORDS.join("|")})\b`, "i");
 // "grand" is left out: it multiplies like a magnitude ("5 and 10 grand").
 const TRAILING_UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS].filter(
@@ -92,10 +101,9 @@ const TRAILING_CURRENCY = [
 /** Finds every "between X and Y", "from X to Y" and "range of X to Y" phrase. */
 export function findContextualRanges(input: string): ContextualRangeMatch[] {
   const found: ContextualRangeMatch[] = [];
-  const regex = new RegExp(CONTEXTUAL_RANGE_SOURCE, "gi");
+  const regex = new RegExp(CONTEXTUAL_RANGE_SOURCE, "g");
   let match: RegExpExecArray | null;
   while ((match = regex.exec(input)) !== null) {
-    if (match[3] && !PREFIX_IS_ALLOWED.test(match[3])) continue;
     let end = match.index + match[0].length;
     let right = match[2];
     const magnitude = input.slice(end).match(TRAILING_MAGNITUDE)?.[0];

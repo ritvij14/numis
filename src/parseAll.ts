@@ -9,6 +9,7 @@ import { assertSafeValues, MoneyParseError } from "./errors.js";
 import { assertValidDefaultCurrency, parseMoney } from "./parseMoney.js";
 import { MINOR_UNIT_WORDS } from "./patterns/minorUnitsOnly.js";
 import {
+  anyCase,
   CURRENCY_SYMBOL as SYMBOL,
   CURRENCY_WORDS,
   findContextualRanges,
@@ -91,16 +92,6 @@ export interface MonetaryPattern {
 // Building blocks for the span patterns below. A span pattern only decides
 // WHERE an amount is; parseMoney decides its value, so both functions agree.
 // ---------------------------------------------------------------------------
-
-/**
- * Case-insensitive alternation that works without the `i` flag, so patterns
- * using it can still require uppercase ISO codes ("50 EUR" but not "5 for").
- */
-function anyCase(words: string[]): string {
-  return words
-    .map((w) => w.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`))
-    .join("|");
-}
 
 // Bounded so long digit/comma runs stay linear; real amounts are far shorter.
 const NUM = String.raw`(?:\d[\d,.']{0,40}\d|\d)`;
