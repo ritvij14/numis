@@ -108,6 +108,8 @@ const SIGN_BEFORE_AMOUNT = /(?:^|\s)([-−–—]|(?:minus|negative)\s+)$/i;
 const MAG_CS = String.raw`(?:\s*(?:${anyCase(MAG_WORDS)})\b|(?:${anyCase(MAG_LETTERS)})\b)`;
 const MAG_OPT_CS = `${MAG_CS}?`;
 const HAS_MAGNITUDE = new RegExp(String.raw`\d${MAG_CS}`);
+// "$500 - $1000", "€100 to €200", "$1 - 3 million"
+const SYMBOL_RANGE = String.raw`([$€£¥₹₽₩₺₣₱₦₴₸₫₪])\s*(\d+(?:,\d{3})*(?:\.\d+)?)${MAG_OPT_CS}\s*(?:-|–|—|${anyCase(["to", "through"])})\s*(?:\1)?\s*(\d+(?:,\d{3})*(?:\.\d+)?)${MAG_OPT_CS}`;
 // A trailing symbol only counts when it does not start the next amount ("5m $10").
 const TRAILING_UNIT_CS = String.raw`(?:${SYMBOL}(?!\s*\d)|${ISO}|(?:${anyCase(UNIT_WORDS)})\b)`;
 
@@ -164,8 +166,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
   // 1. Symbol ranges: "$500 - $1000", "$5–$10", "€100 to €200"
   {
     type: "symbolRange",
-    regex:
-      /([$€£¥₹₽₩₺₣₱₦₴₸₫₪])(?:\s*)(\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?:\s*)(?:-|–|—|to|through)(?:\s*)(?:\1)?(?:\s*)(\d+(?:,\d{3})*(?:\.\d+)?|\d+)/gi,
+    regex: new RegExp(SYMBOL_RANGE, "g"),
     isRange: true,
     parser: (match: string) => {
       const result = parseRange(match);
@@ -590,8 +591,7 @@ function findRangeMatches(input: string): Array<{
 
   // Strategy 1: Look for range patterns with separators
   // Pattern: currency + number + separator + number
-  const rangeWithSymbolRegex =
-    /([$€£¥₹₽₩₺₣₱₦₴₸₫₪])\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*(?:\1)?\s*(\d+(?:,\d{3})*(?:\.\d+)?)/gi;
+  const rangeWithSymbolRegex = new RegExp(SYMBOL_RANGE, "g");
   let match: RegExpExecArray | null;
 
   while ((match = rangeWithSymbolRegex.exec(input)) !== null) {
@@ -706,6 +706,10 @@ function findRangeMatches(input: string): Array<{
 
   while ((match = plainNumberRangeRegex.exec(input)) !== null) {
     const rangeText = match[0];
+    // Skip numbers inside a range found above ("500 to 2" in "$500 to 2 million")
+    // before parseRange, which throws when they look reversed
+    const start = match.index;
+    if (matches.some((m) => start < m.endIndex && start + rangeText.length > m.startIndex)) continue;
     // Only consider if it looks like a monetary range (has a currency nearby)
     const beforeText = input
       .slice(Math.max(0, match.index - 10), match.index)
