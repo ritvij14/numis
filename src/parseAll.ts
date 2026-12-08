@@ -115,6 +115,7 @@ const SIGN_BEFORE_AMOUNT = /(?:^|\s)([-−]|(?:minus|negative)\s+)$/i;
 // Case-sensitive pieces (no `i` flag): optional magnitude and a trailing unit.
 const MAG_CS = String.raw`(?:\s*(?:${anyCase(MAG_WORDS)})\b|(?:${anyCase(MAG_LETTERS)})\b)`;
 const MAG_OPT_CS = `${MAG_CS}?`;
+const HAS_MAGNITUDE = new RegExp(String.raw`\d${MAG_CS}`);
 // A trailing symbol only counts when it does not start the next amount ("5m $10").
 const TRAILING_UNIT_CS = String.raw`(?:${SYMBOL}(?!\s*\d)|${ISO}|(?:${anyCase(UNIT_WORDS)})\b)`;
 
@@ -270,7 +271,8 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
 
   // 4. Comparison operators: "< 30k", "> 2 million", "< 1,000 USD"
   // These are treated as bounded ranges where one side is null.
-  // A magnitude or currency is required, so "x > 5" and "<b>5" are not money.
+  // A magnitude or a real currency is required, so "x > 5", "<b>5" and
+  // "> 5 FPS" are not money.
   {
     type: "comparison",
     regex: new RegExp(
@@ -278,7 +280,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
       "g"
     ),
     isRange: true,
-    parser: (match, options) => parseSpan(match, options),
+    parser: (match, options) => parseSpan(match, options, !HAS_MAGNITUDE.test(match)),
   },
 
   // 4b. Ranges with a unit or written in words: "10 to 20 dollars", "ten to twenty bucks"

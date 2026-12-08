@@ -94,7 +94,7 @@ describe("parseAll passes options to each amount like parseMoney", () => {
   });
 });
 
-describe.skip("comparisons need a real currency or magnitude", () => {
+describe("comparisons need a real currency or magnitude", () => {
   test.each(["latency > 5 FPS", "x < 10 CPU", "score > 3 ABC"])("%s", (input) => {
     expect(parseAll(input)).toEqual([]);
   });
