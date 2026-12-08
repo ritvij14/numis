@@ -14,12 +14,7 @@
 │   └── session-changed
 ├── .changeset
 │   ├── config.json
-│   ├── euro-thousands.md
-│   ├── magnitude-abbreviations.md
-│   ├── parse-all-coverage.md
-│   ├── parse-all-options-and-compounds.md
-│   ├── README.md
-│   └── review-fixes.md
+│   └── README.md
 ├── .claude
 │   ├── skills -> ../.agents/skills
 │   ├── settings.json -> ../.agents/hooks.json

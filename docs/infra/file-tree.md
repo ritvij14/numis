@@ -3,7 +3,7 @@
 > **Auto-generated. Do not edit manually.**
 > Updated automatically after agent sessions via the shared `Stop` hook.
 > To regenerate manually: `bash scripts/generate-tree.sh`
-> Last generated: 2026-12-08 14:31:44 UTC
+> Last generated: 2026-12-08 16:45:44 UTC
 
 ---
 
@@ -34,12 +34,7 @@
 │   └── session-changed
 ├── .changeset
 │   ├── config.json
-│   ├── euro-thousands.md
-│   ├── magnitude-abbreviations.md
-│   ├── parse-all-coverage.md
-│   ├── parse-all-options-and-compounds.md
-│   ├── README.md
-│   └── review-fixes.md
+│   └── README.md
 ├── .claude
 │   ├── skills -> ../.agents/skills
 │   ├── settings.json -> ../.agents/hooks.json
