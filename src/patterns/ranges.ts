@@ -14,11 +14,12 @@ import { MoneyParseError } from "../errors.js";
 import type { RangeParseResult } from "../types.js";
 import { matchAbbreviation } from "./abbreviations.js";
 import { matchContextualPhrase } from "./contextualPhrases.js";
+import { MINOR_UNIT_WORDS, matchMinorUnitOnly } from "./minorUnitsOnly.js";
 import { matchNumberWithSeparators } from "./numbersWithSeparators.js";
 import { matchNumericWordCombo } from "./numericWordCombos.js";
 import { matchPlainNumber } from "./plainNumbers.js";
 import { matchRegionalFormat } from "./regionalFormats.js";
-import { matchSlangTerm } from "./slangTerms.js";
+import { matchSlangTerm, SLANG_WORDS } from "./slangTerms.js";
 import { matchSymbol } from "./symbols.js";
 import {
   matchFractionalWordedNumber,
@@ -50,6 +51,12 @@ export const rangeSeparatorRegex: RegExp = /(?:-|–|—|to|through)/i;
 /** Magnitude words that can follow a number ("5 million", "2 bln"). */
 export const MAGNITUDE_WORDS = ["thousand", "million", "billion", "trillion", "mn", "bn", "mill", "mil", "mln", "mio", "bil", "bln"];
 
+/** Currency names that can follow an amount ("50 euros"). */
+export const CURRENCY_WORDS = ["dollars?", "euros?", "pounds?", "pesos?", "rupees?", "francs?", "dirhams?", "yen", "yuan"];
+
+/** Currency symbols, including prefixed dollars such as "R$" and "C$". */
+export const CURRENCY_SYMBOL = String.raw`(?:[A-Z]{1,2}\$|[$€£¥₹₽₩₺₣₱₦₴₸₫₪])`;
+
 /** A phrase range such as "between $100 and $200" or "from 5 to 10 dollars". */
 export interface ContextualRangeMatch {
   start: number;
@@ -66,8 +73,15 @@ const CONTEXTUAL_RANGE_SOURCE = String.raw`\b(?:between|from|range\s+of)\s+(\S.{
 // The regex is case-insensitive, so a letter prefix is checked here: "USD", not "the".
 const PREFIX_IS_ALLOWED = /^(?:[A-Z]{3}|[A-Za-z]{0,2}[^\w\s]{1,2})$/;
 const TRAILING_MAGNITUDE = new RegExp(String.raw`^\s+(?:${MAGNITUDE_WORDS.join("|")})\b`, "i");
-const TRAILING_CURRENCY_WORD =
-  /^\s+(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw)\b/i;
+// "grand" is left out: it multiplies like a magnitude ("5 and 10 grand").
+const TRAILING_UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS].filter(
+  (word) => !word.startsWith("grand")
+);
+const TRAILING_CURRENCY = [
+  new RegExp(String.raw`^\s+(?:${TRAILING_UNIT_WORDS.join("|")})\b`, "i"),
+  /^\s+[A-Z]{3}\b/,
+  new RegExp(String.raw`^\s*${CURRENCY_SYMBOL}(?!\s*\d)`),
+];
 
 /** Finds every "between X and Y", "from X to Y" and "range of X to Y" phrase. */
 export function findContextualRanges(input: string): ContextualRangeMatch[] {
@@ -78,16 +92,36 @@ export function findContextualRanges(input: string): ContextualRangeMatch[] {
     if (match[3] && !PREFIX_IS_ALLOWED.test(match[3])) continue;
     let end = match.index + match[0].length;
     let right = match[2];
-    for (const tail of [TRAILING_MAGNITUDE, TRAILING_CURRENCY_WORD]) {
-      const tailMatch = input.slice(end).match(tail);
-      if (tailMatch) {
-        right += tailMatch[0];
-        end += tailMatch[0].length;
-      }
+    const magnitude = input.slice(end).match(TRAILING_MAGNITUDE)?.[0];
+    if (magnitude) {
+      right += magnitude;
+      end += magnitude.length;
+    }
+    const currency = TRAILING_CURRENCY.map((tail) => input.slice(end).match(tail)?.[0]).find(
+      (text) => text && (!/^\s+[A-Z]{3}$/.test(text) || isValidCurrencyCode(text.trim()))
+    );
+    if (currency) {
+      right += currency;
+      end += currency.length;
     }
     found.push({ start: match.index, end, left: match[1], right });
   }
   return found;
+}
+
+const MINOR_UNIT_RANGE = new RegExp(
+  String.raw`^(\d+(?:\.\d+)?|[a-z]+)\s*(?:-|–|—|to|through)\s*(\d+(?:\.\d+)?|[a-z]+)\s+(${MINOR_UNIT_WORDS.join("|")})$`,
+  "i"
+);
+
+/** "5 to 10 cents": the unit after the second amount applies to both. */
+function matchMinorUnitRange(input: string, defaultCurrency?: string): RangeParseResult | null {
+  const match = input.trim().match(MINOR_UNIT_RANGE);
+  if (!match) return null;
+  const min = matchMinorUnitOnly(`${match[1]} ${match[3]}`, defaultCurrency);
+  const max = matchMinorUnitOnly(`${match[2]} ${match[3]}`, defaultCurrency);
+  if (!min || !max || min.value >= max.value) return null;
+  return { min: min.value, max: max.value, currency: max.currency, raw: input };
 }
 
 /**
@@ -211,9 +245,13 @@ export function validateRange(min: number | null, max: number | null): void {
  * Finds and parses a monetary range from a string.
  *
  * @param input - The string to check for a range
+ * @param defaultCurrency - Currency for minor units ("5 to 10 cents"); cents are USD otherwise
  * @returns A RangeParseResult if a valid range is found, null otherwise
  */
-export function matchRange(input: string): RangeParseResult | null {
+export function matchRange(input: string, defaultCurrency?: string): RangeParseResult | null {
+  const minorUnitRange = matchMinorUnitRange(input, defaultCurrency);
+  if (minorUnitRange) return minorUnitRange;
+
   const normalized = normalizeInput(input);
 
   // Check if input contains a range separator using regex directly
@@ -332,6 +370,9 @@ export function matchRange(input: string): RangeParseResult | null {
  * @returns A RangeParseResult object with min/max/currency, or null if invalid
  */
 export function parseRange(input: string): RangeParseResult | null {
+  const minorUnitRange = matchMinorUnitRange(input);
+  if (minorUnitRange) return minorUnitRange;
+
   const normalized = normalizeInput(input);
 
   // Check for range separator using regex directly (avoiding matchRange which has different behavior now)

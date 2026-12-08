@@ -22,6 +22,43 @@ describe("an ISO code between two numbers", () => {
   });
 });
 
+describe("a currency after a between range applies to the whole range", () => {
+  test.each([
+    ["between 100 and 200 AUD", 100, 200, "AUD"],
+    ["between 100 and 200 €", 100, 200, "EUR"],
+    ["between 5 and 10 pesos", 5, 10, "MXN"],
+    ["between 5 and 10 cents", 0.05, 0.1, "USD"],
+    ["between 5 and 10 pence", 0.05, 0.1, "GBP"],
+    ["5 to 10 cents", 0.05, 0.1, "USD"],
+  ])("%s", (input, min, max, currency) => {
+    const expected = { isRange: true, min, max, currency };
+    expect(parseMoney(input)).toMatchObject(expected);
+    expect(parseAll(input)).toMatchObject([{ raw: input, ...expected }]);
+  });
+
+  test("a detected currency wins over defaultCurrency", () => {
+    expect(parseAll("between 100 and 200 AUD", { defaultCurrency: "USD" })).toMatchObject([
+      { currency: "AUD" },
+    ]);
+    expect(parseAll("between 100 and 200 AUD")[0].currencyWasDefault).toBeUndefined();
+  });
+
+  test("cents follow defaultCurrency like single amounts do", () => {
+    expect(parseMoney("between 5 and 10 cents", { defaultCurrency: "EUR" })).toMatchObject({
+      min: 0.05,
+      max: 0.1,
+      currency: "EUR",
+    });
+  });
+
+  test.each(["between 2 and 5 AND more", "between 2 and 5 ABC days"])(
+    "%s: a capitalised word that is not a currency is ignored",
+    (input) => {
+      expect(parseMoney(input).isRange).toBeFalsy();
+    }
+  );
+});
+
 describe("negative amounts in European format keep their cents", () => {
   test.each([
     ["-€1.234,56", -1234.56, "EUR"],

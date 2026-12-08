@@ -266,7 +266,7 @@ const rangeDetectionStep: PipelineStep = (input, ctx) => {
     /^between\b/i.test(input.slice(r.start))
   );
   if (between) {
-    const betweenResult = matchRange(`${between.left} - ${between.right}`);
+    const betweenResult = matchRange(`${between.left} - ${between.right}`, ctx.defaultCurrency);
     const hasMagnitude = new RegExp(
       String.raw`\d\s*(?:[kmb]|${MAGNITUDE_WORDS.join("|")})\b`,
       "i"
@@ -287,7 +287,7 @@ const rangeDetectionStep: PipelineStep = (input, ctx) => {
     return out;
   }
 
-  const result = matchRange(input);
+  const result = matchRange(input, ctx.defaultCurrency);
 
   if (result) {
     out.isRange = true;

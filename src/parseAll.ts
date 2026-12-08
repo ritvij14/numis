@@ -9,6 +9,8 @@ import { assertSafeValues, MoneyParseError } from "./errors.js";
 import { assertValidDefaultCurrency, parseMoney } from "./parseMoney.js";
 import { MINOR_UNIT_WORDS } from "./patterns/minorUnitsOnly.js";
 import {
+  CURRENCY_SYMBOL as SYMBOL,
+  CURRENCY_WORDS,
   findContextualRanges,
   MAGNITUDE_WORDS as MAG_WORDS,
   parseRange,
@@ -101,10 +103,8 @@ function anyCase(words: string[]): string {
 
 // Bounded so long digit/comma runs stay linear; real amounts are far shorter.
 const NUM = String.raw`(?:\d[\d,.']{0,40}\d|\d)`;
-const SYMBOL = String.raw`(?:[A-Z]{1,2}\$|[$€£¥₹₽₩₺₣₱₦₴₸₫₪])`;
 const ISO = String.raw`[A-Z]{3}\b`;
 const MAG_LETTERS = ["k", "m", "b"];
-const CURRENCY_WORDS = ["dollars?", "euros?", "pounds?", "pesos?", "rupees?", "francs?", "dirhams?", "yen", "yuan"];
 const UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS];
 // "grand" alone is too often an adjective ("grand total"), so it needs a quantity.
 const BARE_SLANG_WORDS = SLANG_WORDS.filter((w) => !w.startsWith("grand"));
