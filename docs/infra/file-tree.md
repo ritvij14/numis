@@ -3,7 +3,7 @@
 > **Auto-generated. Do not edit manually.**
 > Updated automatically after agent sessions via the shared `Stop` hook.
 > To regenerate manually: `bash scripts/generate-tree.sh`
-> Last generated: 2026-12-08 10:52:32 UTC
+> Last generated: 2026-12-08 13:44:53 UTC
 
 ---
 
@@ -38,7 +38,8 @@
 │   ├── magnitude-abbreviations.md
 │   ├── parse-all-coverage.md
 │   ├── parse-all-options-and-compounds.md
-│   └── README.md
+│   ├── README.md
+│   └── review-fixes.md
 ├── .claude
 │   ├── skills -> ../.agents/skills
 │   ├── settings.json -> ../.agents/hooks.json
@@ -118,6 +119,7 @@
 │   ├── generate-currency-fixtures.cjs
 │   ├── generate-tree.sh
 │   ├── on-session-stop.sh
+│   ├── redos-inventory.cjs
 │   └── redos-scanner.cjs
 ├── src
 │   ├── patterns
@@ -194,8 +196,11 @@
 │   ├── parseMoneyRange.test.ts
 │   ├── parseMoneyRangeRightMagnitude.test.ts
 │   ├── property.test.ts
+│   ├── redosPublicApi.test.ts
 │   ├── regexPipeline.test.ts
-│   └── reviewFixes.test.ts
+│   ├── reviewFixes.test.ts
+│   ├── reviewRound2.test.ts
+│   └── reviewRound3.test.ts
 ├── .DS_Store
 ├── .gitignore
 ├── .mcp.json -> .agents/mcp.json
