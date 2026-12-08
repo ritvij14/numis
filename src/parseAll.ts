@@ -109,8 +109,9 @@ const SIGN_BEFORE_AMOUNT = /(?:^|[\s(])([-−–—]|(?:minus|negative)\s+)$/i;
 const MAG_CS = String.raw`(?:\s*(?:${anyCase(MAG_WORDS)})\b|(?:${anyCase(MAG_LETTERS)})\b)`;
 const MAG_OPT_CS = `${MAG_CS}?`;
 const HAS_MAGNITUDE = new RegExp(String.raw`\d${MAG_CS}`);
-// "$500 - $1000", "€10,50 to €20,00", "$1 - 3 million"
-const SYMBOL_RANGE = String.raw`([$€£¥₹₽₩₺₣₱₦₴₸₫₪])\s*(${NUM})${MAG_OPT_CS}\s*(?:-|–|—|${anyCase(["to", "through"])})\s*(?:\1)?\s*(${NUM})${MAG_OPT_CS}`;
+// "$500 - $1000", "€10,50 to €20,00", "$1 - 3 million", "$1 - 2 grand"
+const SLANG_MULTIPLIER_CS = String.raw`(?:\s+(?:${anyCase(["grands?", "fivers?", "tenners?"])})\b)`;
+const SYMBOL_RANGE = String.raw`([$€£¥₹₽₩₺₣₱₦₴₸₫₪])\s*(${NUM})${MAG_OPT_CS}\s*(?:-|–|—|${anyCase(["to", "through"])})\s*(?:\1)?\s*(${NUM})(?:${MAG_CS}|${SLANG_MULTIPLIER_CS})?`;
 // A trailing symbol only counts when it does not start the next amount ("5m $10").
 const TRAILING_UNIT_CS = String.raw`(?:${SYMBOL}(?!\s*\d)|${ISO}|(?:${anyCase(UNIT_WORDS)})\b)`;
 
