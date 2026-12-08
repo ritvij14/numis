@@ -108,7 +108,7 @@ The default pipeline runs **4 stages** in sequence:
 
 | Stage | Step | What it does |
 |-------|------|--------------|
-| 1 | `negativeDetectionStep` | Detects negative indicators (`-`, `($50)`) and sets `isNegative` flag |
+| 1 | `negativeDetectionStep` | Detects negative indicators (`-`, `minus`, `negative`) and sets `isNegative` flag |
 | 2 | `currencyDetectionStep` | Detects currency via: symbols → ISO codes → full names |
 | 3 | `numericDetectionStep` | Runs 9 sub-patterns in priority order (see below) |
 | 4 | `patternSpecificStep` | Placeholder for custom regex logic (currently unused) |
@@ -148,7 +148,7 @@ Within Stage 3, patterns run in this order — first match wins:
 ### Negative Number Logic
 
 - Detected in Stage 1, applied to `amount` at the end
-- Indicators: `-` prefix, parentheses like `($50)`
+- Indicators: `-`, `−`, `–`, `—`, `minus`, `negative` before the amount. Brackets like `($50)` are not negative.
 - When `isNegative` is true, amount is negated: `amount = -Math.abs(amount)`
 
 ---

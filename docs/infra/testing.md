@@ -14,7 +14,7 @@ Each pattern parser has its own dedicated test file:
 |------|-------------|
 | `abbreviations.test.ts` | ISO-4217 currency codes (USD, EUR, GBP, etc.) |
 | `contextualPhrases.test.ts` | Contextual monetary expressions ("a dollar and 23 cents") |
-| `negativeNumbers.test.ts` | Negative amount detection ("-$100", "($50)") |
+| `negativeNumbers.test.ts` | Negative amount detection ("-$100", "minus 50"; brackets are not negative) |
 | `numbersWithSeparators.test.ts` | Formatted numbers ("1,234.56", "1.234,56") |
 | `numericWordCombos.test.ts` | Abbreviated numbers ("10k", "5m", "2bn") |
 | `plainNumbers.test.ts` | Basic numeric values ("123", "45.67") |

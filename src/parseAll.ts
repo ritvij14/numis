@@ -102,7 +102,7 @@ const UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS];
 const BARE_SLANG_WORDS = SLANG_WORDS.filter((w) => !w.startsWith("grand"));
 const CENTS_WORDS = ["ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const RANGE_SEPARATOR = String.raw`(?:-|–|—|to|through)`;
-const SIGN_BEFORE_AMOUNT = /(?:^|\s)([-−–—(]|(?:minus|negative)\s+)$/i;
+const SIGN_BEFORE_AMOUNT = /(?:^|\s)([-−–—]|(?:minus|negative)\s+)$/i;
 
 // Case-sensitive pieces (no `i` flag): optional magnitude and a trailing unit.
 const MAG_CS = String.raw`(?:\s*(?:${anyCase(MAG_WORDS)})\b|(?:${anyCase(MAG_LETTERS)})\b)`;
@@ -448,13 +448,13 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
   }
 
   // Then, find single value expressions, skipping ranges
-  // Include negative variants: prefix with -, minus, negative, or parentheses notation
+  // Include negative variants: prefix with -, minus or negative
   // IMPORTANT: only match when a currency symbol or word is present — plain numbers
   // like "10 - 20" must NOT be captured as negative values.
   // Numbers that continue in another format ("-€1.234,56") are left to the
   // span patterns below, which keep the sign.
   const negativeSingleRegex =
-    /(?:^|(?<=\s))(?:[-−–—]|minus\s+|negative\s+|\()\s*(?:[$€£¥₹₽₩₺₣₱₦₴₸₫₪]\s*(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?![.,']\d)|(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)\s*(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))\b/gi;
+    /(?:^|(?<=\s))(?:[-−–—]|minus\s+|negative\s+)\s*(?:[$€£¥₹₽₩₺₣₱₦₴₸₫₪]\s*(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?![.,']\d)|(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)\s*(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))\b/gi;
 
   let negMatch: RegExpExecArray | null;
   while ((negMatch = negativeSingleRegex.exec(input)) !== null) {
@@ -466,15 +466,12 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
 
     // Determine what kind of negative pattern this is
     const trimmed = rawText.trimStart();
-    const isParen = trimmed[0] === "(";
     const isMinusWord = /^minus\b/i.test(trimmed);
     const isNegativeWord = /^negative\b/i.test(trimmed);
 
     // Strip the negative indicator to get the clean value string
     let cleanValue: string;
-    if (isParen) {
-      cleanValue = rawText.replace(/^\(/, "").replace(/\)$/, "").trim();
-    } else if (isMinusWord) {
+    if (isMinusWord) {
       cleanValue = rawText.replace(/^minus\s+/i, "").trim();
     } else if (isNegativeWord) {
       cleanValue = rawText.replace(/^negative\s+/i, "").trim();
@@ -507,7 +504,7 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
 
     while ((match = regex.exec(input)) !== null) {
       let startIndex = match.index;
-      let endIndex = startIndex + match[0].length;
+      const endIndex = startIndex + match[0].length;
 
       // Skip if this position overlaps with a range we already found
       if (isOverlapping(startIndex, endIndex, processedRanges)) {
@@ -516,15 +513,8 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
 
       // A sign right before the amount ("-50 €", "minus 50€") belongs to it
       const sign = input.slice(0, startIndex).match(SIGN_BEFORE_AMOUNT);
-      // "(€5)" is negative only with the closing bracket right after the amount
-      const bracketed = sign?.[1] === "(";
-      if (
-        sign &&
-        (!bracketed || input[endIndex] === ")") &&
-        !isOverlapping(startIndex - sign[1].length, startIndex, processedRanges)
-      ) {
+      if (sign && !isOverlapping(startIndex - sign[1].length, startIndex, processedRanges)) {
         startIndex -= sign[1].length;
-        if (bracketed) endIndex++;
       }
       const raw = input.slice(startIndex, endIndex);
 

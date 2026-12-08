@@ -20,16 +20,33 @@ describe("only real currency codes take an ISO code from the number before them"
   });
 });
 
-describe("parseAll keeps bracket and dash negatives", () => {
+describe("parseAll keeps dash negatives", () => {
   test.each([
-    ["(€1.234,56)", "(€1.234,56)", -1234.56],
-    ["–€5,50", "–€5,50", -5.5],
-    ["—€5,50", "—€5,50", -5.5],
-    ["Balance (€1.234,56) due", "(€1.234,56)", -1234.56],
-  ])("%s", (input, raw, amount) => {
-    expect(summary(input)).toEqual([[raw, amount, "EUR"]]);
-    // parseMoney reads brackets as negative only around the whole input
-    if (raw === input) expect(parseMoney(input).amount).toBe(amount);
+    ["–€5,50", -5.5],
+    ["—€5,50", -5.5],
+  ])("%s", (input, amount) => {
+    expect(summary(input)).toEqual([[input, amount, "EUR"]]);
+    expect(parseMoney(input).amount).toBe(amount);
+  });
+});
+
+describe("brackets are not a minus sign", () => {
+  test.each([
+    ["(€1.234,56)", "€1.234,56", 1234.56, "EUR"],
+    ["($50)", "$50", 50, "USD"],
+    ["Balance (€50) due", "€50", 50, "EUR"],
+    ["Fee (€50 estimate)", "€50", 50, "EUR"],
+    ["Monthly downloads (2 million)", "2 million", 2000000, undefined],
+    ["Pick a number (seven)", "seven", 7, undefined],
+  ])("%s", (input, raw, amount, currency) => {
+    expect(summary(input)).toEqual([[raw, amount, currency]]);
+    expect(parseMoney(input).amount).toBeGreaterThanOrEqual(0);
+  });
+
+  test("a bracketed range keeps the brackets out of raw", () => {
+    expect(summary("Refund (ten to twenty dollars)")).toEqual([
+      ["ten to twenty dollars", 10, 20, "USD"],
+    ]);
   });
 });
 

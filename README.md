@@ -91,7 +91,9 @@ parseAll("Price is $100-$200 or $500");
 `€1.234,56` (European), `1'234.56 CHF` (Swiss), `R$150` (Brazilian)
 
 ### Negative Values
-`-$100`, `($50)`, `-€25.99`
+`-$100`, `minus 50 euros`, `-€25.99`
+
+Brackets are not a minus sign: `($50)` is 50.
 
 ### Ranges
 `$500 - $1000`, `€50 to €100`, `between $100 and $200`, `10k to 20k`, `between 100 and 200 AUD`, `5 to 10 cents`

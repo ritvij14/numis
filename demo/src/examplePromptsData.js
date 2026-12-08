@@ -115,9 +115,7 @@ export const examplePrompts = [
 
   // Negative numbers
   "-$100",
-  "($50)",
   "-100 USD",
-  "($1,234.56)",
 
   // Articles with currency names
   "a dollar",

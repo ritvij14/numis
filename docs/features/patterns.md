@@ -20,7 +20,7 @@ src/patterns/
 ├── abbreviations.ts           # ISO-4217 currency codes (USD, EUR, GBP)
 ├── contextualPhrases.ts       # Contextual expressions ("a dollar and 23 cents")
 ├── minorUnitsOnly.ts          # Minor unit-only values ("75 cents", "50 pence")
-├── negativeNumbers.ts         # Negative amount detection ("-$100", "($50)")
+├── negativeNumbers.ts         # Negative amount detection ("-$100", "minus 50")
 ├── numbersWithSeparators.ts   # Formatted numbers ("1,234.56")
 ├── numericWordCombos.ts       # Abbreviated numbers ("10k", "5m", "2bn")
 ├── plainNumbers.ts            # Basic numeric values ("123", "45.67")
@@ -55,7 +55,7 @@ src/
 | `regionalFormats` | Locale-specific number formats | `€1.234,56`, `1'234.56 CHF`, `R$ 1.234,56` |
 | `numbersWithSeparators` | Thousand/decimal separators | `1,234.56`, `1.234,56` |
 | `plainNumbers` | Basic digits | `123`, `45.67`, `999` |
-| `negativeNumbers` | Negative indicators | `-$100`, `($50)`, `-€25.99` |
+| `negativeNumbers` | Negative indicators | `-$100`, `minus 50 euros`, `-€25.99` |
 | `ranges` | Monetary ranges | `$10 - $20`, `50 to 100 USD`, `10k - 1M` |
 
 ---
@@ -225,9 +225,9 @@ Basic digit sequences with optional decimals.
 
 ### negativeNumbers.ts
 
-Detects negative indicators in input.
+Detects negative indicators in input: `-`, `−`, `–`, `—`, `minus`, `negative`. Brackets are not a minus sign, because in ordinary text `(2 million)` is an aside.
 
-**Examples:** `-$100`, `($50)`, `-€25.99`
+**Examples:** `-$100`, `minus 50 euros`, `-€25.99`
 
 **Key behavior:**
 - Run in Stage 1 (before currency/numeric detection)
@@ -286,7 +286,7 @@ The first five range types are found by `findRangeMatches()` and the `between/fr
 - An ISO code between two numbers belongs to the number after it (`Invoice 2025 USD 1,200` = USD 1,200), unless that number has its own real ISO code after it (`50 EUR 20 USD`, `1 EUR 2 EUR 3 EUR`). Capitalised words such as `VAT` or `PER` do not count (`ISO_CODE` in `ranges.ts` lists every ISO 4217 code).
 - The second side of a phrase range may start only with a real ISO code or symbol (`between USD 5 and USD 10`), so `from 2019 to the 2023 season` is not a range and `between five and ten dollars` is 5–10 USD. The phrase regex has no `i` flag; its keywords use `anyCase()`.
 - The currency after a phrase range can be any currency word, slang, minor unit, ISO 4217 code or symbol (`between 100 and 200 PKR`). `grand`, `fiver` and `tenner` are left out because they multiply.
-- In `parseAll`, a `-`, `−`, `–`, `—`, `minus`, `negative`, or brackets around the amount make it negative (`(€1.234,56)` = -1234.56).
+- In `parseAll`, a `-`, `−`, `–`, `—`, `minus` or `negative` right before the amount makes it negative (`–€5,50` = -5.5). Brackets do not (`(€50)` = 50) in either function.
 - `matchRange(input, defaultCurrency?)` reads minor-unit ranges (`5 to 10 cents` = 0.05–0.10 USD, or the default currency).
 - Number words and magnitudes join into one amount, bare digits do not (`1 2 dollars` is `2 dollars`).
 - `parseAll` checks every result for overflow with the same `assertSafeValues()` as `parseMoney`.
