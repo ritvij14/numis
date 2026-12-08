@@ -90,11 +90,7 @@ export interface ContextualRangeMatch {
 // No `i` flag, so that prefix must be a real uppercase code: "USD", not "ten" or "THE".
 const CONTEXTUAL_RANGE_SOURCE = String.raw`\b(?:${anyCase(["between", "from"])}|${anyCase(["range"])}\s+${anyCase(["of"])})\s+(\S.{0,39}?)\s+(?:${anyCase(["and", "to", "through"])})\s+((?:(?:${ISO_CODE}|[A-Za-z]{0,2}[^\w\s]{1,2})\s+)?\S.{0,39}?)(?=\s|$|,(?!\d)|\.(?!\d)|;)`;
 const TRAILING_MAGNITUDE = new RegExp(String.raw`^\s+(?:${MAGNITUDE_WORDS.join("|")})\b`, "i");
-// "grand", "fiver" and "tenner" are left out: they multiply the number
-// before them only ("2 and 3 tenners" would be 2–30).
-const TRAILING_UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS].filter(
-  (word) => !/^(?:grand|fiver|tenner)/.test(word)
-);
+const TRAILING_UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS];
 const TRAILING_CURRENCY = [
   new RegExp(String.raw`^\s+(?:${TRAILING_UNIT_WORDS.join("|")})\b`, "i"),
   new RegExp(String.raw`^\s+${ISO_CODE}`),
@@ -256,6 +252,22 @@ export function validateRange(min: number | null, max: number | null): void {
   }
 }
 
+const NUMBER_WITH_MULTIPLIER =
+  /\b\d+(?:\.\d+)?\s*(?:k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln|grands?|fivers?|tenners?)\b/i;
+
+/**
+ * A multiplier after the second number also applies to the first
+ * ("1-3 million", "5 to 10 grand", "2 to 3 tenners"), unless the first already
+ * has one ("5k to 10k") or would end up larger ("$500 to 2 million" stays 500).
+ */
+function spreadMultiplier(parts: string[], min: number, max: number): number {
+  if (NUMBER_WITH_MULTIPLIER.test(parts[0]) || !NUMBER_WITH_MULTIPLIER.test(parts[1])) return min;
+  const secondNumber = parts[1].match(/^\d+(?:\.\d+)?/);
+  if (!secondNumber) return min;
+  const multiplier = max / parseFloat(secondNumber[0]);
+  return multiplier > 1 && min * multiplier < max ? min * multiplier : min;
+}
+
 /**
  * Finds and parses a monetary range from a string.
  *
@@ -323,28 +335,8 @@ export function matchRange(input: string, defaultCurrency?: string): RangeParseR
     }
   }
 
-  // If first value has no magnitude but second does, apply magnitude to first.
-  // This handles "1-3 Million dirhams" -> min should be 1000000, not 1.
-  // But NOT "5k to 10k" where both sides already have magnitude.
   if (firstValue && secondValue && minValue !== null && maxValue !== null) {
-    const firstHasMagnitude =
-      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/i.test(
-        parts[0]
-      );
-    const secondHasMagnitude =
-      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/i.test(
-        parts[1]
-      );
-    if (!firstHasMagnitude && secondHasMagnitude && maxValue >= 1000) {
-      const numMatch = parts[1].match(/^(\d+(?:\.\d+)?)/);
-      if (numMatch) {
-        const rightNum = parseFloat(numMatch[1]);
-        const magnitude = maxValue / rightNum;
-        if (magnitude > 1) {
-          minValue = minValue * magnitude;
-        }
-      }
-    }
+    minValue = spreadMultiplier(parts, minValue, maxValue);
   }
 
   if (minValue === null || maxValue === null) {
@@ -438,30 +430,7 @@ export function parseRange(input: string): RangeParseResult | null {
     minValue = firstValue.value;
     maxValue = secondValue.value;
 
-    // If first value has no magnitude but second does, apply magnitude to first
-    // This handles "1-3 Million dirhams" -> min should be 10000000, not 1
-    // But NOT "5k to 10k" where both sides have magnitude
-    // Check for magnitude anywhere (not just at start) to handle "from 5k" correctly
-    const firstHasMagnitude =
-      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/i.test(
-        parts[0]
-      );
-    const secondHasMagnitude =
-      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/i.test(
-        parts[1]
-      );
-    if (!firstHasMagnitude && secondHasMagnitude && secondValue.value >= 1000) {
-      // Second value has magnitude, apply to first
-      // Extract the numeric part from parts[1] (e.g., "3 million dirhams" -> 3)
-      const numMatch = parts[1].match(/^(\d+(?:\.\d+)?)/);
-      if (numMatch) {
-        const firstNum = parseFloat(numMatch[1]);
-        const magnitude = secondValue.value / firstNum;
-        if (magnitude > 1) {
-          minValue = firstValue.value * magnitude;
-        }
-      }
-    }
+    minValue = spreadMultiplier(parts, minValue, maxValue);
 
     // Handle conflicting currencies - use first currency
     if (
