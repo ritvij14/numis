@@ -46,6 +46,54 @@ describe("fraction after a currency word", () => {
   });
 });
 
+describe("whole number and a fraction", () => {
+  test.each<[string, number, string | undefined]>([
+    ["one and a half dollars", 1.5, "USD"],
+    ["three and a quarter pounds", 3.25, "GBP"],
+    ["ten and three quarters euros", 10.75, "EUR"],
+    ["one and a half million euros", 1_500_000, "EUR"],
+    ["two and a half million", 2_500_000, undefined],
+    ["one and a half", 1.5, undefined],
+    ["1 and a half dollars", 1.5, "USD"],
+    ["two and a half bucks", 2.5, "USD"],
+    ["one and a half grand", 1500, "USD"],
+  ])("%s", (input, amount, currency) => {
+    const money = parseMoney(input);
+    expect(money.amount).toBe(amount);
+    expect(money.currency || undefined).toBe(currency);
+    const all = parseAll(input);
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ raw: input, amount });
+    expect(all[0].currency).toBe(currency);
+  });
+
+  test("in a sentence", () => {
+    const input = "It cost one and a half million dollars, plus $5";
+    expect(parseAll(input).map((r) => [r.raw, r.amount])).toEqual([
+      ["one and a half million dollars", 1_500_000],
+      ["$5", 5],
+    ]);
+  });
+
+  test("a trailing 'and' does not turn 'one and a half' into one half", () => {
+    expect(parseMoney("one and a half and two").amount).toBe(1.5);
+  });
+
+  test("thirds are not joined, so parseAll never labels 1.33 as 0.33", () => {
+    const results = parseAll("one and a third dollars");
+    expect(results.some((r) => r.raw === "one and a third dollars")).toBe(false);
+  });
+
+  test.each([
+    ["half and half", 0.5],
+    ["bread and half a million", 500_000],
+    ["5 bucks and a tenner", 5],
+    ["bread and a tenner", 10],
+  ])("unchanged: %s", (input, amount) => {
+    expect(parseMoney(input).amount).toBe(amount);
+  });
+});
+
 describe("parseMoney: between X and Y", () => {
   test.each([
     ["between $100 and $200", 100, 200, "USD"],

@@ -76,7 +76,7 @@ parseAll("Price is $100-$200 or $500");
 `one hundred dollars`, `fifty euros`, `half a million`
 
 ### Fractional Magnitudes
-`quarter million dollars`, `half a billion euros`, `two thirds of a million`
+`quarter million dollars`, `half a billion euros`, `two thirds of a million`, `one and a half million dollars`, `a dollar and a half`
 
 ### Slang Terms
 `buck`, `quid`, `fiver` (5), `tenner` (10), `grand` (1000)

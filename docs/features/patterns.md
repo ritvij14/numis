@@ -137,6 +137,7 @@ Converts English words to numbers.
 - Handles 0-19, tens (20-90), scales (hundred, thousand, million, billion, trillion)
 - Fractional magnitudes: `half`, `quarter`, `third`, `two thirds`
 - Hyphens and `and` are normalized (`twenty-three`, `one hundred and fifty`)
+- **2026-12-06:** Mixed numbers `<whole> and <a half | a quarter | three quarters> [magnitude]` (`one and a half` = 1.5, `2 and a quarter million` = 2,250,000), via `MIXED_NUMBER_REGEX` in `parseFractionalWordedNumber`. `TRAILING_FRACTIONS` is shared with contextual phrases (`a dollar and a half`) and slang (`a buck and a half`, `two and a half bucks`). Thirds are not supported here.
 
 ### numericWordCombos.ts
 

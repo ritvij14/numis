@@ -116,7 +116,8 @@ const TRAILING_UNIT_CS = String.raw`(?:${SYMBOL}(?!\s*\d)|${ISO}|(?:${anyCase(UN
 // `(?!-)` skips compound adjectives like "ten-year" and "half-time".
 const WORD = String.raw`(?:${NUMBER_WORDS.join("|")})(?:-(?:${NUMBER_WORDS.join("|")}))?\b(?!-)`;
 const TOKEN = String.raw`(?:${NUM}(?:${[...MAG_WORDS, ...MAG_LETTERS].join("|")})?\b|${WORD}|(?:${MAG_WORDS.join("|")})\b)`;
-const JOINED = String.raw`(?:\s+(?:of\s+)?(?:an?\s+)?${TOKEN}|\s+and\s+${WORD}){0,8}`;
+// After "and": a number word ("hundred and fifty") or a mixed-number fraction ("one and a half")
+const JOINED = String.raw`(?:\s+(?:of\s+)?(?:an?\s+)?${TOKEN}|\s+and\s+(?:${WORD}|(?:a|one)\s+(?:half|quarter)\b|three\s+quarters\b)){0,8}`;
 const QUANTITY = String.raw`(?:an?\s+)?${TOKEN}${JOINED}`;
 const WORD_QUANTITY = String.raw`(?:an?\s+)?${WORD}${JOINED}`;
 const UNIT = String.raw`(?:${UNIT_WORDS.join("|")})\b`;

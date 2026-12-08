@@ -221,7 +221,8 @@ function buildSlangRegex(): RegExp {
   const fractionTokens = Object.keys(TRAILING_FRACTIONS)
     .map((f) => f.replace(" ", "\\s+"))
     .join("|");
-  const pattern = `(?:(?:${quantityTokens})\\s+){0,6}(?:${slangTokens})(?:\\s+(?:${centsTokens})|\\s+and\\s+(?:${fractionTokens}))?`;
+  // "and" may join quantity words ("two and a half bucks") but never starts the quantity
+  const pattern = `(?:(?:${quantityTokens})\\s+(?:(?:${quantityTokens}|and)\\s+){0,5})?(?:${slangTokens})(?:\\s+(?:${centsTokens})|\\s+and\\s+(?:${fractionTokens}))?`;
   return new RegExp(`\\b(${pattern})\\b`, "gi");
 }
 
