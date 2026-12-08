@@ -24,6 +24,10 @@ const payloads: Record<string, string> = {
   "numbers before a unit": "1 2 dollars ".repeat(400),
   "comparisons": "< 5 ".repeat(1240),
   "cents ranges": "5 to 10 cents ".repeat(350),
+  "European symbol ranges": "€1,1.1 - €".repeat(450),
+  "symbol range digits": "$" + "1,".repeat(2490) + " - $5",
+  "worded range second side": "between five and two " + "hundred ".repeat(620),
+  "repeated worded ranges": "from one to two hundred and ".repeat(175),
 };
 
 describe("runtime-built regexes stay fast at the input limit", () => {
