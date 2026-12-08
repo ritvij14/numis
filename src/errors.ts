@@ -15,3 +15,14 @@ export class ValueOverflowError extends Error {
     Object.setPrototypeOf(this, ValueOverflowError.prototype);
   }
 }
+
+/** Throws ValueOverflowError if any value is beyond Number.MAX_SAFE_INTEGER. */
+export function assertSafeValues(values: Array<number | null | undefined>): void {
+  for (const value of values) {
+    if (value != null && Math.abs(value) > Number.MAX_SAFE_INTEGER) {
+      throw new ValueOverflowError(
+        `Number ${value} exceeds maximum safe integer (${Number.MAX_SAFE_INTEGER})`
+      );
+    }
+  }
+}

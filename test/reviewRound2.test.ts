@@ -3,7 +3,9 @@
  * range phrases in ordinary text, positions, overflow in ranges, negative
  * euro amounts and currencies after "between" ranges.
  */
+import { ValueOverflowError } from "../src/errors";
 import { parseAll } from "../src/parseAll";
+import { parseMoney } from "../src/parseMoney";
 
 const summary = (input: string) => parseAll(input).map((r) => [r.raw, r.amount, r.currency]);
 
@@ -17,6 +19,17 @@ describe("an ISO code between two numbers", () => {
     ["USD 50 EUR 20", [["USD 50", 50, "USD"], ["EUR 20", 20, "EUR"]]],
   ])("%s", (input, expected) => {
     expect(summary(input)).toEqual(expected);
+  });
+});
+
+describe("overflow in magnitude ranges", () => {
+  test.each([
+    "10000000000 mil to 20000000000 mil",
+    "5 to 10000000000 million",
+    "1 mil to 10000000000 mil dollars",
+  ])("%s throws ValueOverflowError", (input) => {
+    expect(() => parseMoney(input)).toThrow(ValueOverflowError);
+    expect(() => parseAll(input)).toThrow(ValueOverflowError);
   });
 });
 

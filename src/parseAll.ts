@@ -5,7 +5,7 @@
  * including range expressions, as single parsed results.
  */
 
-import { MoneyParseError } from "./errors.js";
+import { assertSafeValues, MoneyParseError } from "./errors.js";
 import { assertValidDefaultCurrency, parseMoney } from "./parseMoney.js";
 import { MINOR_UNIT_WORDS } from "./patterns/minorUnitsOnly.js";
 import {
@@ -560,6 +560,9 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
   }
 
   // Ranges from findRangeMatches and the negative pass do not go through parseMoney
+  for (const result of results) {
+    assertSafeValues([result.amount, result.min, result.max]);
+  }
   if (options?.defaultCurrency) {
     for (const result of results) {
       if (!result.currency) {

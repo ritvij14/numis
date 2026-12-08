@@ -131,13 +131,7 @@ export class RegexPipeline {
 
     // Steps check their own numbers, but a magnitude word can multiply a safe
     // number past the limit ("$10000000000 million")
-    for (const value of [ctx.amount, ctx.min, ctx.max]) {
-      if (value !== undefined && value !== null && Math.abs(value) > Number.MAX_SAFE_INTEGER) {
-        throw new ValueOverflowError(
-          `Number ${value} exceeds maximum safe integer (${Number.MAX_SAFE_INTEGER})`
-        );
-      }
-    }
+    assertSafeValues([ctx.amount, ctx.min, ctx.max]);
 
     return ctx;
   }
@@ -170,7 +164,7 @@ export class RegexPipeline {
 // ---------------------------------------------------------------------------
 import { getCurrencyByCode } from "./currencyData.js";
 import { getNameToCodeMap } from "./currencyMapBuilder.js";
-import { MoneyParseError, ValueOverflowError } from "./errors.js";
+import { assertSafeValues, MoneyParseError, ValueOverflowError } from "./errors.js";
 import { matchContextualPhrase } from "./patterns/contextualPhrases.js";
 import { matchNumericWordCombo } from "./patterns/numericWordCombos.js";
 import { matchSlangTerm } from "./patterns/slangTerms.js";
