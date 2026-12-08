@@ -670,8 +670,7 @@ describe("Mixed Format Ranges", () => {
     expect(result).not.toBeNull();
     expect(result?.min).toBe(10000);
     expect(result?.max).toBe(20000);
-    // Note: Currency detection may not work with magnitude suffixes in some cases
-    expect(result?.currency).toBeNull();
+    expect(result?.currency).toBe("USD");
   });
 
   test('parses "10k - 20k USD" (magnitude with currency code)', () => {

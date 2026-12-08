@@ -266,6 +266,8 @@ export function validateRange(min: number | null, max: number | null): void {
   }
 }
 
+const STARTS_WITH_SYMBOL = new RegExp(String.raw`^${CURRENCY_SYMBOL}`);
+
 const NUMBER_WITH_MULTIPLIER =
   /\b\d+(?:\.\d+)?\s*(?:k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln|grands?|fivers?|tenners?)\b/i;
 
@@ -692,9 +694,14 @@ export function parseSingleValue(
 
   const numericWordResult = matchNumericWordCombo(input);
   if (numericWordResult) {
-    return {
-      value: numericWordResult.value,
-    };
+    // "$1m": the combo matcher reads only the number, so take a leading symbol
+    // here (only leading: the "k" in "10k" is also the kyat symbol)
+    const currency = STARTS_WITH_SYMBOL.test(input.trim())
+      ? matchSymbol(input, defaultCurrency)?.currencyCode
+      : undefined;
+    return currency
+      ? { value: numericWordResult.value, currency }
+      : { value: numericWordResult.value };
   }
 
   // 2. Regional formats (European format like "1.234,56 €")
