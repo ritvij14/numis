@@ -61,8 +61,10 @@ export interface ContextualRangeMatch {
 
 // Each side starts with a non-space and is at most 40 characters, so inputs
 // like "between" followed by thousands of spaces cannot backtrack badly.
-// The second side may start with a short prefix such as "USD " or "R$ ".
-const CONTEXTUAL_RANGE_SOURCE = String.raw`\b(?:between|from|range\s+of)\s+(\S.{0,39}?)\s+(?:and|to|through)\s+((?:[^\s\d]{1,3}\s+)?\S.{0,39}?)(?=\s|$|,(?!\d)|\.(?!\d)|;)`;
+// The second side may start with an ISO code or symbol such as "USD " or "R$ ".
+const CONTEXTUAL_RANGE_SOURCE = String.raw`\b(?:between|from|range\s+of)\s+(\S.{0,39}?)\s+(?:and|to|through)\s+((?:([a-z]{3}|[a-z]{0,2}[^\w\s]{1,2})\s+)?\S.{0,39}?)(?=\s|$|,(?!\d)|\.(?!\d)|;)`;
+// The regex is case-insensitive, so a letter prefix is checked here: "USD", not "the".
+const PREFIX_IS_ALLOWED = /^(?:[A-Z]{3}|[A-Za-z]{0,2}[^\w\s]{1,2})$/;
 const TRAILING_MAGNITUDE = new RegExp(String.raw`^\s+(?:${MAGNITUDE_WORDS.join("|")})\b`, "i");
 const TRAILING_CURRENCY_WORD =
   /^\s+(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw)\b/i;
@@ -73,6 +75,7 @@ export function findContextualRanges(input: string): ContextualRangeMatch[] {
   const regex = new RegExp(CONTEXTUAL_RANGE_SOURCE, "gi");
   let match: RegExpExecArray | null;
   while ((match = regex.exec(input)) !== null) {
+    if (match[3] && !PREFIX_IS_ALLOWED.test(match[3])) continue;
     let end = match.index + match[0].length;
     let right = match[2];
     for (const tail of [TRAILING_MAGNITUDE, TRAILING_CURRENCY_WORD]) {

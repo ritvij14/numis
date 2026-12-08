@@ -19,3 +19,16 @@ describe("an ISO code between two numbers", () => {
     expect(summary(input)).toEqual(expected);
   });
 });
+
+describe("a range phrase with an ordinary word before the second number", () => {
+  test.each(["from 2019 to the 2023 season", "between 5 and the 10th"])("%s", (input) => {
+    expect(parseAll(input)).toEqual([]);
+  });
+
+  test.each([
+    ["between USD 5 and USD 10", 5, 10, "USD"],
+    ["from R$ 5 to R$ 10", 5, 10, "BRL"],
+  ])("%s still works", (input, min, max, currency) => {
+    expect(parseAll(input)).toMatchObject([{ type: "range", min, max, currency }]);
+  });
+});
