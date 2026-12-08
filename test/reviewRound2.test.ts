@@ -20,6 +20,23 @@ describe("an ISO code between two numbers", () => {
   });
 });
 
+describe("a number before an amount is not part of it", () => {
+  test.each([
+    ["1 2 dollars", "2 dollars", 2, 2, "USD"],
+    ["room 3 2 bucks", "2 bucks", 7, 2, "USD"],
+  ])("%s", (input, raw, startIndex, amount, currency) => {
+    expect(parseAll(input)).toMatchObject([{ raw, startIndex, amount, currency }]);
+  });
+
+  test.each([
+    ["5 hundred dollars", 500],
+    ["1.5 million dollars", 1_500_000],
+    ["two hundred and fifty dollars", 250],
+  ])("%s still joins", (input, amount) => {
+    expect(parseAll(input)).toMatchObject([{ raw: input, amount, currency: "USD" }]);
+  });
+});
+
 describe("a range phrase with an ordinary word before the second number", () => {
   test.each(["from 2019 to the 2023 season", "between 5 and the 10th"])("%s", (input) => {
     expect(parseAll(input)).toEqual([]);
