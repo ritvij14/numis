@@ -153,7 +153,7 @@ parseMoney("-$50");
 
 ---
 
-### parseAll(text)
+### parseAll(text, options?)
 
 Extracts **all** monetary values from text.
 
@@ -161,6 +161,7 @@ Extracts **all** monetary values from text.
 | Param | Type | Description |
 |-------|------|-------------|
 | `text` | string | The text to search |
+| `options.defaultCurrency` | string | ISO-4217 code for results with no detected currency (e.g., `"USD"`) |
 
 **Returns:** `MonetaryExpression[]`
 
@@ -175,6 +176,7 @@ interface MonetaryExpression {
   max?: number;              // For ranges
   currency?: string;         // ISO-4217 code
   isRange?: boolean;
+  currencyWasDefault?: boolean; // true if currency came from defaultCurrency option
 }
 ```
 
@@ -216,6 +218,11 @@ parseMoney("I have 100", { defaultCurrency: "USD" });
 // Detected currency beats default
 parseMoney("$50", { defaultCurrency: "EUR" });
 // => { original: "$50", amount: 50, currency: "USD" }
+
+// parseAll applies it to each result without a currency
+parseAll("Paid 100 USD and 5 million later", { defaultCurrency: "EUR" });
+// => [{ raw: "100 USD", currency: "USD", ... },
+//     { raw: "5 million", currency: "EUR", currencyWasDefault: true, ... }]
 ```
 
 ---

@@ -256,12 +256,15 @@ const comparisonDetectionStep: PipelineStep = (input, ctx) => {
 const rangeDetectionStep: PipelineStep = (input, ctx) => {
   const out = clone(ctx);
 
+  // "between X and Y" is a range; "and" is not a range separator anywhere else
+  const rangeInput = input.replace(/\bbetween\s+(.+?)\s+and\s+/i, "$1 - ");
+
   // Quick check: if no range separator, skip loading the module
-  if (!rangeSeparatorRegex.test(input)) {
+  if (!rangeSeparatorRegex.test(rangeInput)) {
     return out;
   }
 
-  const result = matchRange(input);
+  const result = matchRange(rangeInput);
 
   if (result) {
     out.isRange = true;
@@ -370,8 +373,10 @@ const numericDetectionStep: PipelineStep = (input, ctx) => {
   // ---------------------------------------------------------------------
   // 4) Fractional worded numbers ("half", "three quarters", "two thirds")
   // ---------------------------------------------------------------------
+  // In "a dollar and a half" the fraction belongs to the contextual phrase (step 5)
+  const fractionAfterAnd = /\band\s+(?:a|one|three)\s+(?:half|quarters?)\b/i.test(cleaned);
   const fractionalMatch = matchFractionalWordedNumber(cleaned);
-  if (fractionalMatch) {
+  if (fractionalMatch && !(fractionAfterAnd && matchContextualPhrase(cleaned))) {
     out.amount = fractionalMatch.value;
     return out;
   }

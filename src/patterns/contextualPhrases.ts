@@ -12,6 +12,7 @@ import { isEuroThousands } from "./regionalFormats.js";
 import {
   parseWordedNumber,
   parseFractionalWordedNumber,
+  TRAILING_FRACTIONS,
 } from "./wordedNumbers.js";
 
 interface ContextualParseResult {
@@ -32,6 +33,10 @@ const MAGNITUDE_ABBREVIATIONS: Record<string, string> = {
   bil: "billion",
   bln: "billion",
 };
+
+// A number with an optional currency symbol glued on ("5", "$5", "r$5", "€5").
+// Callers have already read the symbol's currency elsewhere.
+const SYMBOL_PREFIXED_NUMBER = /^(?:[a-z]{0,2}\$|[^\w\s(\-])?(\d+(?:\.\d+)?)$/;
 
 // Minor unit aliases (by token)
 const MINOR_UNIT_ALIASES: Record<
@@ -67,8 +72,9 @@ function parseAmountTokens(tokens: string[]): number {
   }
 
   // Handle hybrid pattern: digit followed by magnitude words (e.g., "2 million", "5 thousand")
-  if (stripped.length > 1 && /^\d+(?:\.\d+)?$/.test(stripped[0])) {
-    const numericPart = parseFloat(stripped[0]);
+  const leadingNumber = SYMBOL_PREFIXED_NUMBER.exec(stripped[0]);
+  if (stripped.length > 1 && leadingNumber) {
+    const numericPart = parseFloat(leadingNumber[1]);
     const wordedPart = stripped
       .slice(1)
       .map((t) => MAGNITUDE_ABBREVIATIONS[t] ?? t)
@@ -196,8 +202,15 @@ export function parseContextualPhrase(input: string): ContextualParseResult {
   const hasAnd = afterCurrency.length > 0 && afterCurrency[0] === "and";
   const afterConnector = hasAnd ? afterCurrency.slice(1) : afterCurrency;
   const minorIndex = afterConnector.findIndex((t) => t in MINOR_UNIT_ALIASES);
+  const trailingFraction = hasAnd
+    ? TRAILING_FRACTIONS[afterConnector.slice(0, 2).join(" ")]
+    : undefined;
 
-  if (minorIndex !== -1) {
+  if (trailingFraction !== undefined) {
+    // "a dollar and a half" -> 1.5
+    value = majorAmount + trailingFraction;
+    rawEndIndex = currencyIndex + 4;
+  } else if (minorIndex !== -1) {
     // Found explicit minor unit
     const minorAmountTokens = afterConnector.slice(0, minorIndex);
     const minorToken = afterConnector[minorIndex];
@@ -311,9 +324,7 @@ export function matchContextualPhrase(
   };
 
   for (let i = 0; i < tokens.length - 1; i++) {
-    // Allow a currency symbol glued to the number ("$5 million", "r$5 mil");
-    // the pipeline's currency step has already read the symbol.
-    const numMatch = /^(?:[a-z]{0,2}\$|[^\w\s(\-])?(\d+(?:\.\d+)?)$/.exec(tokens[i]);
+    const numMatch = SYMBOL_PREFIXED_NUMBER.exec(tokens[i]);
     const mag = MAGNITUDE_ABBREVIATIONS[tokens[i + 1]] ?? tokens[i + 1];
     if (numMatch && magnitudeValues[mag]) {
       const value = parseFloat(numMatch[1]) * magnitudeValues[mag];

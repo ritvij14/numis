@@ -6,11 +6,12 @@
  */
 
 import { MoneyParseError } from "./errors.js";
-import { parseMoney } from "./parseMoney.js";
+import { assertValidDefaultCurrency, parseMoney } from "./parseMoney.js";
 import { MINOR_UNIT_WORDS } from "./patterns/minorUnitsOnly.js";
 import { parseRange, parseSingleValue } from "./patterns/ranges.js";
 import { SLANG_WORDS } from "./patterns/slangTerms.js";
 import { NUMBER_WORDS } from "./patterns/wordedNumbers.js";
+import type { ParseOptions } from "./types.js";
 
 export { RangeParseResult } from "./types.js";
 
@@ -36,6 +37,8 @@ export interface MonetaryExpression {
   currency?: string;
   /** Flag indicating if this is a range expression */
   isRange?: boolean;
+  /** True if `currency` came from the defaultCurrency option, not the text */
+  currencyWasDefault?: boolean;
 }
 
 /**
@@ -117,7 +120,8 @@ const JOINED = String.raw`(?:\s+(?:of\s+)?(?:an?\s+)?${TOKEN}|\s+and\s+${WORD}){
 const QUANTITY = String.raw`(?:an?\s+)?${TOKEN}${JOINED}`;
 const WORD_QUANTITY = String.raw`(?:an?\s+)?${WORD}${JOINED}`;
 const UNIT = String.raw`(?:${UNIT_WORDS.join("|")})\b`;
-const AMOUNT_WITH_UNIT = String.raw`(?:${QUANTITY}\s+(?:an?\s+)?|an?\s+)${UNIT}(?:\s+(?:and\s+)?${QUANTITY}\s+(?:${MINOR_UNIT_WORDS.join("|")})\b|\s+(?:${CENTS_WORDS.join("|")})\b(?!\s+(?:${UNIT}|${WORD})))?`;
+const TRAILING_FRACTION = String.raw`\s+and\s+(?:(?:a|one)\s+(?:half|quarter)|three\s+quarters)\b`;
+const AMOUNT_WITH_UNIT = String.raw`(?:${QUANTITY}\s+(?:an?\s+)?|an?\s+)${UNIT}(?:\s+(?:and\s+)?${QUANTITY}\s+(?:${MINOR_UNIT_WORDS.join("|")})\b|\s+(?:${CENTS_WORDS.join("|")})\b(?!\s+(?:${UNIT}|${WORD}))|${TRAILING_FRACTION})?`;
 
 /**
  * Parses a matched span with parseMoney. Returns null when parseMoney finds
@@ -285,10 +289,13 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
   // SINGLE VALUE PATTERNS
   // ============================================
 
-  // 5. Currency symbols: "$100", "€1.234,56", "R$150", "$5m", "$5 million"
+  // 5. Currency symbols: "$100", "€1.234,56", "R$150", "$5m", "$5 million dollars"
   {
     type: "symbol",
-    regex: new RegExp(String.raw`${SYMBOL}\s*${NUM}${MAG_OPT_CS}`, "g"),
+    regex: new RegExp(
+      String.raw`${SYMBOL}\s*${NUM}${MAG_OPT_CS}(?:\s+(?:${anyCase(CURRENCY_WORDS)})\b)?`,
+      "g"
+    ),
     isRange: false,
     parser: (match: string) => parseSpan(match),
   },
@@ -348,7 +355,9 @@ const RANGE_TYPES_FOUND_SEPARATELY = new Set<PatternType>([
  * Parses all monetary expressions in the given text.
  *
  * @param input - The text to search for monetary expressions
+ * @param options.defaultCurrency - ISO-4217 code for results with no detected currency
  * @returns An array of MonetaryExpression objects found in the text
+ * @throws {MoneyParseError} If defaultCurrency is provided but is not a valid ISO-4217 code
  *
  * @example
  * ```ts
@@ -356,7 +365,9 @@ const RANGE_TYPES_FOUND_SEPARATELY = new Set<PatternType>([
  * // Returns range and single value expressions
  * ```
  */
-export function parseAll(input: string): MonetaryExpression[] {
+export function parseAll(input: string, options?: ParseOptions): MonetaryExpression[] {
+  assertValidDefaultCurrency(input, options);
+
   // Defense-in-depth: reject pathologically long inputs before any regex runs
   const MAX_INPUT_LENGTH = 5000;
   if (input.length > MAX_INPUT_LENGTH) {
@@ -541,6 +552,15 @@ export function parseAll(input: string): MonetaryExpression[] {
 
         // Mark this position as processed
         processedRanges.push({ start: startIndex, end: endIndex });
+      }
+    }
+  }
+
+  if (options?.defaultCurrency) {
+    for (const result of results) {
+      if (!result.currency) {
+        result.currency = options.defaultCurrency;
+        result.currencyWasDefault = true;
       }
     }
   }

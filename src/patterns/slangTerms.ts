@@ -6,7 +6,11 @@
  */
 
 import { ValueOverflowError } from "../errors.js";
-import { parseWordedNumber, parseFractionalWordedNumber } from "./wordedNumbers.js";
+import {
+  parseWordedNumber,
+  parseFractionalWordedNumber,
+  TRAILING_FRACTIONS,
+} from "./wordedNumbers.js";
 
 interface SlangUnit {
   currency: string;
@@ -130,19 +134,30 @@ export function parseSlangTerm(input: string): SlangParseResult {
     }
   }
 
+  // "a buck and a half" -> 1.50, "a grand and a half" -> 1500
+  const trailingFraction =
+    tokens[slangIndex + 1] === "and"
+      ? TRAILING_FRACTIONS[tokens.slice(slangIndex + 2, slangIndex + 4).join(" ")]
+      : undefined;
+  if (trailingFraction !== undefined) {
+    value += trailingFraction * unit;
+  }
+
   if (value > Number.MAX_SAFE_INTEGER) {
     throw new ValueOverflowError(
       `Number ${value} exceeds maximum safe integer (${Number.MAX_SAFE_INTEGER})`
     );
   }
 
-  // Include cents token in raw if present
+  // Include cents or fraction tokens in raw if present
   const endIndex =
-    (slangToken === "buck" || slangToken === "bucks") &&
-    tokens[slangIndex + 1] &&
-    tokens[slangIndex + 1] in CENTS_WORD_MAP
-      ? slangIndex + 2
-      : slangIndex + 1;
+    trailingFraction !== undefined
+      ? slangIndex + 4
+      : (slangToken === "buck" || slangToken === "bucks") &&
+          tokens[slangIndex + 1] &&
+          tokens[slangIndex + 1] in CENTS_WORD_MAP
+        ? slangIndex + 2
+        : slangIndex + 1;
 
   return {
     value,
@@ -203,7 +218,10 @@ function buildSlangRegex(): RegExp {
 
   // Up to 6 quantity tokens immediately before the slang term, optionally followed by cents word
   // (e.g., "two thirds of a million bucks" = 5 tokens before "bucks")
-  const pattern = `(?:(?:${quantityTokens})\\s+){0,6}(?:${slangTokens})(?:\\s+(?:${centsTokens}))?`;
+  const fractionTokens = Object.keys(TRAILING_FRACTIONS)
+    .map((f) => f.replace(" ", "\\s+"))
+    .join("|");
+  const pattern = `(?:(?:${quantityTokens})\\s+){0,6}(?:${slangTokens})(?:\\s+(?:${centsTokens})|\\s+and\\s+(?:${fractionTokens}))?`;
   return new RegExp(`\\b(${pattern})\\b`, "gi");
 }
 

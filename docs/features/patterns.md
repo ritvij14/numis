@@ -257,7 +257,7 @@ Located at `src/parseAll.ts`, this module provides batch parsing of all monetary
 
 ### Exports
 
-- **`parseAll(input: string): MonetaryExpression[]`** — Finds all monetary expressions in text, including ranges
+- **`parseAll(input: string, options?: ParseOptions): MonetaryExpression[]`** — Finds all monetary expressions in text, including ranges. `options.defaultCurrency` fills in results with no currency and sets `currencyWasDefault: true` (same validation as `parseMoney`)
 - **`MONETARY_PATTERNS: MonetaryPattern[]`** — Array of regex patterns for different monetary types
 - **`MonetaryExpression`** — Interface for parsed expressions (single or range)
 - **`MonetaryPattern`** — Interface for pattern entries

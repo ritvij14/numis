@@ -294,9 +294,9 @@ npm run lint
 
 The library supports parsing monetary range expressions through the `parseMoney()` and `parseAll()` functions. Range parsing detects expressions containing two values with a separator between them.
 
-#### parseMoney Options
+#### parseMoney / parseAll Options
 
-The `parseMoney()` function accepts an optional `ParseOptions` object:
+`parseMoney()` and `parseAll()` accept an optional `ParseOptions` object (`parseAll` sets `currencyWasDefault: true` on each result that got the default):
 
 ```typescript
 interface ParseOptions {

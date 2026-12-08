@@ -3,7 +3,7 @@
 > **Auto-generated. Do not edit manually.**
 > Updated automatically after agent sessions via the shared `Stop` hook.
 > To regenerate manually: `bash scripts/generate-tree.sh`
-> Last generated: 2026-12-08 09:31:42 UTC
+> Last generated: 2026-12-08 09:40:44 UTC
 
 ---
 
@@ -37,6 +37,7 @@
 │   ├── euro-thousands.md
 │   ├── magnitude-abbreviations.md
 │   ├── parse-all-coverage.md
+│   ├── parse-all-options-and-compounds.md
 │   └── README.md
 ├── .claude
 │   ├── skills -> ../.agents/skills
@@ -179,6 +180,7 @@
 │   ├── currencyMapBuilder.test.ts
 │   ├── decimalMagnitude.test.ts
 │   ├── defaultCurrency.test.ts
+│   ├── edgeCaseFixes.test.ts
 │   ├── errors.test.ts
 │   ├── euroThousands.test.ts
 │   ├── examplePrompts.test.ts

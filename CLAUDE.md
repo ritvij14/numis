@@ -17,6 +17,7 @@
 │   ├── euro-thousands.md
 │   ├── magnitude-abbreviations.md
 │   ├── parse-all-coverage.md
+│   ├── parse-all-options-and-compounds.md
 │   └── README.md
 ├── .claude
 │   ├── skills -> ../.agents/skills
@@ -87,6 +88,7 @@
 │   ├── currencyMapBuilder.test.ts
 │   ├── decimalMagnitude.test.ts
 │   ├── defaultCurrency.test.ts
+│   ├── edgeCaseFixes.test.ts
 │   ├── errors.test.ts
 │   ├── euroThousands.test.ts
 │   ├── examplePrompts.test.ts

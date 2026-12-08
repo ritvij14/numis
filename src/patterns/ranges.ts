@@ -573,6 +573,9 @@ function getCurrencyFromSymbol(symbol: string): string | null {
   return symbolMap[symbol] || null;
 }
 
+const SPACED_MAGNITUDE_REGEX =
+  /\d\s+(?:thousand|million|billion|trillion|mn|bn|mill|mil|mln|mio|bil|bln)\b/i;
+
 /**
  * Parses a single monetary value from any supported format.
  * Uses existing pattern parsers and returns the first successful match
@@ -595,6 +598,16 @@ export function parseSingleValue(
   // Priority order: most specific patterns first
   // 1. Numeric word combos (10k, 5m, 2bn) - check BEFORE regional formats
   //    because "k" is also a currency symbol (MMK) and would match in regional formats
+  // 1b. Number + spaced magnitude word ("$1 million"): regional formats would stop at "$1"
+  if (SPACED_MAGNITUDE_REGEX.test(input)) {
+    const contextual = matchContextualPhrase(input);
+    if (contextual) {
+      const currency =
+        contextual.currency || matchSymbol(input, defaultCurrency)?.currencyCode;
+      return currency ? { value: contextual.value, currency } : { value: contextual.value };
+    }
+  }
+
   const numericWordResult = matchNumericWordCombo(input);
   if (numericWordResult) {
     return {

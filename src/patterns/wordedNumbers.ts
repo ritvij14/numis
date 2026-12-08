@@ -86,6 +86,15 @@ const FRACTIONS: Record<string, number> = {
   thirds: 1 / 3,
 };
 
+/** Fractions that can follow "<amount> <unit> and" ("a dollar and a half", "a grand and a half"). */
+export const TRAILING_FRACTIONS: Record<string, number> = {
+  "a half": 0.5,
+  "one half": 0.5,
+  "a quarter": 0.25,
+  "one quarter": 0.25,
+  "three quarters": 0.75,
+};
+
 /** Every single word that can be part of a worded number. */
 export const NUMBER_WORDS: string[] = [
   ...Object.keys(BASIC_NUMBERS),
