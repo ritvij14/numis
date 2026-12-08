@@ -1,53 +1,18 @@
 import {
   detectNegative,
-  hasParenthesesNotation,
   hasNegativePrefix,
   removeNegativeIndicators,
 } from "../../src/patterns/negativeNumbers";
 
 describe("negativeNumbers", () => {
   describe("detectNegative", () => {
-    describe("parentheses notation", () => {
-      it("should detect simple parentheses notation", () => {
-        const result = detectNegative("(100)");
-        expect(result.isNegative).toBe(true);
-        expect(result.cleanedInput).toBe("100");
-      });
-
-      it("should detect parentheses with decimal", () => {
-        const result = detectNegative("(50.50)");
-        expect(result.isNegative).toBe(true);
-        expect(result.cleanedInput).toBe("50.50");
-      });
-
-      it("should detect parentheses with currency symbol", () => {
-        const result = detectNegative("($100)");
-        expect(result.isNegative).toBe(true);
-        expect(result.cleanedInput).toBe("$100");
-      });
-
-      it("should detect parentheses with ISO code", () => {
-        const result = detectNegative("(100 USD)");
-        expect(result.isNegative).toBe(true);
-        expect(result.cleanedInput).toBe("100 USD");
-      });
-
-      it("should detect parentheses with formatted number", () => {
-        const result = detectNegative("(1,234.56)");
-        expect(result.isNegative).toBe(true);
-        expect(result.cleanedInput).toBe("1,234.56");
-      });
-
-      it("should not detect incomplete parentheses", () => {
-        expect(detectNegative("(100").isNegative).toBe(false);
-        expect(detectNegative("100)").isNegative).toBe(false);
-      });
-
-      it("should handle whitespace around parentheses", () => {
-        const result = detectNegative("  (100)  ");
-        expect(result.isNegative).toBe(true);
-        expect(result.cleanedInput).toBe("100");
-      });
+    describe("brackets", () => {
+      it.each(["(100)", "($100)", "(100 USD)", "(1,234.56)", "(100) USD"])(
+        "%s is not negative",
+        (input) => {
+          expect(detectNegative(input).isNegative).toBe(false);
+        }
+      );
     });
 
     describe("negative prefixes", () => {
@@ -128,24 +93,6 @@ describe("negativeNumbers", () => {
     });
   });
 
-  describe("hasParenthesesNotation", () => {
-    it("should return true for parentheses notation", () => {
-      expect(hasParenthesesNotation("(100)")).toBe(true);
-      expect(hasParenthesesNotation("($100)")).toBe(true);
-      expect(hasParenthesesNotation("(100 USD)")).toBe(true);
-    });
-
-    it("should return false for no parentheses", () => {
-      expect(hasParenthesesNotation("100")).toBe(false);
-      expect(hasParenthesesNotation("-100")).toBe(false);
-    });
-
-    it("should return false for incomplete parentheses", () => {
-      expect(hasParenthesesNotation("(100")).toBe(false);
-      expect(hasParenthesesNotation("100)")).toBe(false);
-    });
-  });
-
   describe("hasNegativePrefix", () => {
     it("should return true for negative prefixes", () => {
       expect(hasNegativePrefix("-100")).toBe(true);
@@ -164,9 +111,8 @@ describe("negativeNumbers", () => {
   });
 
   describe("removeNegativeIndicators", () => {
-    it("should remove parentheses", () => {
-      expect(removeNegativeIndicators("(100)")).toBe("100");
-      expect(removeNegativeIndicators("($100)")).toBe("$100");
+    it("should leave brackets alone", () => {
+      expect(removeNegativeIndicators("(100)")).toBe("(100)");
     });
 
     it("should remove negative prefixes", () => {

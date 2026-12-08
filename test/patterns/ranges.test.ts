@@ -670,8 +670,7 @@ describe("Mixed Format Ranges", () => {
     expect(result).not.toBeNull();
     expect(result?.min).toBe(10000);
     expect(result?.max).toBe(20000);
-    // Note: Currency detection may not work with magnitude suffixes in some cases
-    expect(result?.currency).toBeNull();
+    expect(result?.currency).toBe("USD");
   });
 
   test('parses "10k - 20k USD" (magnitude with currency code)', () => {
@@ -1509,48 +1508,22 @@ describe("Contextual Phrase Ranges - Task 66", () => {
     });
 
     // Additional slang terms: fiver, tenner, grand
-    // The slang term is used to infer currency (GBP for fiver/tenner, USD for grand)
-    // The unit multiplier is applied ONLY when the slang term is attached to that value
-    // (i.e., "30 fiver" applies 30*5=150, but "20 - 30 fiver" only applies to "30 fiver")
+    // The slang term gives the currency (GBP for fiver/tenner, USD for grand)
+    // and, like "million", its multiplier applies to both numbers when the
+    // first one stays smaller ("1 - 2 grand" = 1000-2000, "900 to 2 grand" = 900-2000)
     describe("Additional slang terms", () => {
-      test('parses "20 - 30 fiver" - multiplier applied to second value only', () => {
-        const result = parseRange("20 - 30 fiver");
-        expect(result).not.toBeNull();
-        expect(result?.min).toBe(20);
-        expect(result?.max).toBe(150); // 30 * 5
-        expect(result?.currency).toBe("GBP");
-      });
-
-      test('parses "5 to 10 fivers" - multiplier applied to second value', () => {
-        const result = parseRange("5 to 10 fivers");
-        expect(result).not.toBeNull();
-        expect(result?.min).toBe(5);
-        expect(result?.max).toBe(50); // 10 * 5
-        expect(result?.currency).toBe("GBP");
-      });
-
-      test('parses "2 - 3 tenner" - multiplier applied to second value', () => {
-        const result = parseRange("2 - 3 tenner");
-        expect(result).not.toBeNull();
-        expect(result?.min).toBe(2);
-        expect(result?.max).toBe(30); // 3 * 10
-        expect(result?.currency).toBe("GBP");
-      });
-
-      test('parses "1 to 5 tenners" - multiplier applied to second value', () => {
-        const result = parseRange("1 to 5 tenners");
-        expect(result).not.toBeNull();
-        expect(result?.min).toBe(1);
-        expect(result?.max).toBe(50); // 5 * 10
-        expect(result?.currency).toBe("GBP");
-      });
-
-      test('parses "1 - 2 grand" - multiplier applied to second value', () => {
-        const result = parseRange("1 - 2 grand");
-        expect(result).not.toBeNull();
-        expect(result?.min).toBe(1);
-        expect(result?.max).toBe(2000); // 2 * 1000
-        expect(result?.currency).toBe("USD");
+      test.each([
+        ["20 - 30 fiver", 100, 150, "GBP"],
+        ["5 to 10 fivers", 25, 50, "GBP"],
+        ["2 - 3 tenner", 20, 30, "GBP"],
+        ["1 to 5 tenners", 10, 50, "GBP"],
+        ["1 - 2 grand", 1000, 2000, "USD"],
+        ["900 to 2 grand", 900, 2000, "USD"],
+      ])("parseRange %s", (input, min, max, currency) => {
+        const result = parseRange(input);
+        expect(result?.min).toBe(min);
+        expect(result?.max).toBe(max);
+        expect(result?.currency).toBe(currency);
       });
 
       test('parses "five to ten grands" - multiplier applied to second value', () => {
@@ -1561,20 +1534,14 @@ describe("Contextual Phrase Ranges - Task 66", () => {
         expect(result?.currency).toBe("USD");
       });
 
-      test('matchRange handles "20 - 30 fiver" - multiplier applied', () => {
-        const result = matchRange("20 - 30 fiver");
-        expect(result).not.toBeNull();
-        expect(result?.min).toBe(20);
-        expect(result?.max).toBe(150); // 30 * 5
-        expect(result?.currency).toBe("GBP");
-      });
-
-      test('matchRange handles "1 - 2 grand" - multiplier applied', () => {
-        const result = matchRange("1 - 2 grand");
-        expect(result).not.toBeNull();
-        expect(result?.min).toBe(1);
-        expect(result?.max).toBe(2000); // 2 * 1000
-        expect(result?.currency).toBe("USD");
+      test.each([
+        ["20 - 30 fiver", 100, 150, "GBP"],
+        ["1 - 2 grand", 1000, 2000, "USD"],
+      ])("matchRange %s", (input, min, max, currency) => {
+        const result = matchRange(input);
+        expect(result?.min).toBe(min);
+        expect(result?.max).toBe(max);
+        expect(result?.currency).toBe(currency);
       });
     });
 

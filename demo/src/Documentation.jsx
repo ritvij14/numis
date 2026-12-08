@@ -330,7 +330,7 @@ function FormatsSection() {
     { title: "Abbreviations", examples: ["$10k", "€2.5m", "1 billion USD"] },
     { title: "Slang", examples: ["20 bucks", "fifty quid", "a fiver", "ten grand"] },
     { title: "Compounds", examples: ["5 dollars and 50 cents", "two pounds and 30 pence"] },
-    { title: "Negative", examples: ["-$100", "($50)", "-€25.99"] },
+    { title: "Negative", examples: ["-$100", "minus 50 euros", "-€25.99"] },
     { title: "Ranges", examples: ["$10 - $20", "5k to 10k", "between 50 and 100 EUR"] },
   ];
 

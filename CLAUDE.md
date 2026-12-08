@@ -57,6 +57,7 @@
 │   ├── generate-currency-fixtures.cjs
 │   ├── generate-tree.sh
 │   ├── on-session-stop.sh
+│   ├── redos-inventory.cjs
 │   └── redos-scanner.cjs
 ├── src
 │   ├── patterns
@@ -84,17 +85,27 @@
 │   ├── currencyMapBuilder.test.ts
 │   ├── decimalMagnitude.test.ts
 │   ├── defaultCurrency.test.ts
+│   ├── edgeCaseFixes.test.ts
 │   ├── errors.test.ts
+│   ├── euroThousands.test.ts
 │   ├── examplePrompts.test.ts
 │   ├── lazyInit.test.ts
+│   ├── magnitudeAbbreviations.test.ts
 │   ├── parseAll.audit.test.ts
 │   ├── parseAll.test.ts
+│   ├── parseAllCoverage.test.ts
 │   ├── parseAllRange.test.ts
 │   ├── parseMoney.test.ts
 │   ├── parseMoneyRange.test.ts
 │   ├── parseMoneyRangeRightMagnitude.test.ts
 │   ├── property.test.ts
-│   └── regexPipeline.test.ts
+│   ├── redosPublicApi.test.ts
+│   ├── regexPipeline.test.ts
+│   ├── reviewFixes.test.ts
+│   ├── reviewRound2.test.ts
+│   ├── reviewRound3.test.ts
+│   ├── reviewRound4.test.ts
+│   └── reviewRound5.test.ts
 ├── .DS_Store
 ├── .gitignore
 ├── .mcp.json -> .agents/mcp.json

@@ -20,7 +20,7 @@ src/patterns/
 ├── abbreviations.ts           # ISO-4217 currency codes (USD, EUR, GBP)
 ├── contextualPhrases.ts       # Contextual expressions ("a dollar and 23 cents")
 ├── minorUnitsOnly.ts          # Minor unit-only values ("75 cents", "50 pence")
-├── negativeNumbers.ts         # Negative amount detection ("-$100", "($50)")
+├── negativeNumbers.ts         # Negative amount detection ("-$100", "minus 50")
 ├── numbersWithSeparators.ts   # Formatted numbers ("1,234.56")
 ├── numericWordCombos.ts       # Abbreviated numbers ("10k", "5m", "2bn")
 ├── plainNumbers.ts            # Basic numeric values ("123", "45.67")
@@ -55,7 +55,7 @@ src/
 | `regionalFormats` | Locale-specific number formats | `€1.234,56`, `1'234.56 CHF`, `R$ 1.234,56` |
 | `numbersWithSeparators` | Thousand/decimal separators | `1,234.56`, `1.234,56` |
 | `plainNumbers` | Basic digits | `123`, `45.67`, `999` |
-| `negativeNumbers` | Negative indicators | `-$100`, `($50)`, `-€25.99` |
+| `negativeNumbers` | Negative indicators | `-$100`, `minus 50 euros`, `-€25.99` |
 | `ranges` | Monetary ranges | `$10 - $20`, `50 to 100 USD`, `10k - 1M` |
 
 ---
@@ -137,6 +137,7 @@ Converts English words to numbers.
 - Handles 0-19, tens (20-90), scales (hundred, thousand, million, billion, trillion)
 - Fractional magnitudes: `half`, `quarter`, `third`, `two thirds`
 - Hyphens and `and` are normalized (`twenty-three`, `one hundred and fifty`)
+- **2026-12-06:** Mixed numbers `<whole> and <a half | a quarter | three quarters> [magnitude]` (`one and a half` = 1.5, `2 and a quarter million` = 2,250,000), via `MIXED_NUMBER_REGEX` in `parseFractionalWordedNumber`. `TRAILING_FRACTIONS` is shared with contextual phrases (`a dollar and a half`) and slang (`a buck and a half`, `two and a half bucks`). Thirds are not supported here.
 
 ### numericWordCombos.ts
 
@@ -149,6 +150,7 @@ Matches numbers with suffix multipliers.
 - Decimal multipliers work (`1.5m` = 1,500,000)
 - Suffixes: k/K (thousand), m/M (million), b/B (billion)
 - **2026-04-04:** Added comma separator support (`1,000k` → 1,000,000, `2,500m` → 2,500,000,000)
+- **2026-12-06:** Added abbreviation suffixes `mil`, `mill`, `mln`, `mio` (million) and `bil`, `bln` (billion), e.g. `5mil` → 5,000,000. `mil` always means million, even with Spanish/Portuguese currencies (`5 mil pesos` → 5,000,000 MXN, not 5,000)
 
 ### slangTerms.ts
 
@@ -175,6 +177,7 @@ Complex phrases with articles and optional minor units.
 - Major + minor unit combinations: `five euros and fifty cents`
 - Supports both numeric and worded amounts
 - **2026-04-04:** Added support for digit + magnitude without currency (`10 million` → 10,000,000, `5 thousand` → 5,000)
+- **2026-12-06:** Digit + abbreviation works the same way (`5 mil dollars`, `2 bln EUR`, `5 mio`)
 
 ### minorUnitsOnly.ts
 
@@ -198,6 +201,7 @@ Locale-specific number formats.
 - European: `.` = thousands, `,` = decimal
 - US/UK: `,` = thousands, `.` = decimal
 - Swiss: `'` = thousands
+- **2026-12-06:** A single dot followed by exactly 3 digits is a decimal point (`$1.500` = 1.5, `1.500 KWD` = 1.5), except in euros, where it is a thousands separator (`€1.500`, `1.500 €`, `EUR 1.500`, `1.500 euros` = 1,500). Rule lives in `isEuroThousands()`, used by `detectRegionalFormat()` and `parseContextualPhrase()`. Trade-off: English-style 3-decimal euro figures (`€1.799` fuel price) become 1,799.
 
 ### numbersWithSeparators.ts
 
@@ -221,9 +225,9 @@ Basic digit sequences with optional decimals.
 
 ### negativeNumbers.ts
 
-Detects negative indicators in input.
+Detects negative indicators in input: `-`, `−`, `–`, `—`, `minus`, `negative`. Brackets are not a minus sign, because in ordinary text `(2 million)` is an aside.
 
-**Examples:** `-$100`, `($50)`, `-€25.99`
+**Examples:** `-$100`, `minus 50 euros`, `-€25.99`
 
 **Key behavior:**
 - Run in Stage 1 (before currency/numeric detection)
@@ -254,7 +258,7 @@ Located at `src/parseAll.ts`, this module provides batch parsing of all monetary
 
 ### Exports
 
-- **`parseAll(input: string): MonetaryExpression[]`** — Finds all monetary expressions in text, including ranges
+- **`parseAll(input: string, options?: ParseOptions): MonetaryExpression[]`** — Finds all monetary expressions in text, including ranges. `options.defaultCurrency` fills in results with no currency and sets `currencyWasDefault: true` (same validation as `parseMoney`)
 - **`MONETARY_PATTERNS: MonetaryPattern[]`** — Array of regex patterns for different monetary types
 - **`MonetaryExpression`** — Interface for parsed expressions (single or range)
 - **`MonetaryPattern`** — Interface for pattern entries
@@ -268,7 +272,34 @@ Range patterns are placed BEFORE single-value patterns in `MONETARY_PATTERNS` to
 2. **ISO code ranges:** `USD 500 - USD 1000`
 3. **Magnitude ranges:** `10k - 1M`, `5 million to 10 million`
 4. **Contextual ranges:** `between $100 and $200`, `from $50 to $100`
-5. Single-value patterns (symbol, ISO code, magnitude, contextual)
+5. **Comparisons:** `< 30k`, `> 2 Million USD` (need a magnitude or a real currency, so `x > 5` and `> 5 FPS` are ignored)
+6. **Word ranges:** `ten to twenty bucks`, `10 to 20 dollars`
+7. Single-value patterns (symbol, ISO code, word, magnitude, contextual)
+
+The first five range types are found by `findRangeMatches()` and the `between/from` pass; the main loop runs the rest in array order and skips anything overlapping an earlier match.
+
+**2026-12-08:**
+- `findContextualRanges()` in `ranges.ts` finds `between X and Y` / `from X to Y` / `range of X to Y` for both `parseAll` and `parseMoney`. Each side is at most 40 characters and starts with a non-space, so long whitespace cannot cause slow backtracking. A magnitude or currency word after the second amount is included and applies to the whole range (`between 1 and 2 million euros` = 1M–2M EUR).
+- `parseMoney` treats `between X and Y` as a range only when that phrase has a currency or magnitude, so `between 2 and 5 days, fee $40` gives $40.
+- Each pattern's `parser(match, options)` receives the `parseAll` options and passes them to `parseMoney`, so ambiguous symbols resolve the same way (`$50` with `defaultCurrency: "CAD"` is CAD).
+- A sign right before a match (`-50 €`, `minus 50€`) is included in it.
+- An ISO code between two numbers belongs to the number after it (`Invoice 2025 USD 1,200` = USD 1,200), unless that number has its own real ISO code after it (`50 EUR 20 USD`, `1 EUR 2 EUR 3 EUR`). Capitalised words such as `VAT` or `PER` do not count (`ISO_CODE` in `ranges.ts` lists every ISO 4217 code).
+- The second side of a phrase range may start only with a real ISO code or symbol (`between USD 5 and USD 10`), so `from 2019 to the 2023 season` is not a range and `between five and ten dollars` is 5–10 USD. The phrase regex has no `i` flag; its keywords use `anyCase()`.
+- The currency after a phrase range can be any currency word, slang, minor unit, ISO 4217 code or symbol (`between 100 and 200 PKR`, `between 2 and 3 tenners`).
+- A worded second amount is read in full (`between five and two hundred dollars` = 5–200 USD).
+- `spreadMultiplier()` in `ranges.ts`: a magnitude or `grand`/`fiver`/`tenner` after the second number also multiplies the first, unless the first has its own or would become the larger one (`5 to 10 grand` = 5,000–10,000, `900 to 2 grand` = 900–2,000, `$500 to 2 million` = 500–2,000,000). Both numbers must be digits.
+- `rangeSeparatorRegex`: `to`/`through` do not split inside words (`TOP`, `Toronto`) but may touch digits (`10to20`).
+- `parseAll` symbol ranges share `SYMBOL_RANGE`, which reads European/Swiss numbers, a magnitude on each side and `grand`/`fiver`/`tenner` after the second number (`€10,50 - €20,00`, `$1 - 3 million`, `$1 - 2 grand`).
+- A second amount with its own symbol is complete, so its multiplier does not spread: `$100 to $500k` = 100–500,000 (and so `$1 to $3 million` = 1–3,000,000).
+- A minus sign may follow an opening bracket (`(-$50)` = -50); the bracket itself is never a sign.
+- `parseSingleValue` keeps a leading symbol on magnitude amounts (`$1m` is USD); a trailing `k` is not read as the kyat symbol.
+- Cents ranges accept up to six words per side (`between ten and twenty-five cents`). Minor units of 100 or more are rejected by `minorUnitsOnly`, so `between five and two hundred cents` is not a cents range.
+- In `parseAll`, a `-`, `−`, `–`, `—`, `minus` or `negative` right before the amount makes it negative (`–€5,50` = -5.5). Brackets do not (`(€50)` = 50) in either function.
+- `matchRange(input, defaultCurrency?)` reads minor-unit ranges (`5 to 10 cents` = 0.05–0.10 USD, or the default currency).
+- Number words and magnitudes join into one amount, bare digits do not (`1 2 dollars` is `2 dollars`).
+- `parseAll` checks every result for overflow with the same `assertSafeValues()` as `parseMoney`.
+
+**2026-12-06:** Comparison, word-range and all single-value patterns now only locate the text; the value comes from `parseMoney()` on the matched span (`parseSpan()`), so `parseAll` and `parseMoney` agree on European formats (`€1.234,56`), prefixed dollars (`R$150`), trailing symbols (`100 €`), slang (`30 bucks`, `a tenner`), minor units (`75 cents`), compounds (`a dollar and 23 cents`) and worded amounts (`half a million dollars`). Bare number words are found too (`one hour` → 1), except hyphenated compounds like `ten-year`. Bare `grand` needs a quantity (`2 grand`, `a grand`) so `grand total` is ignored.
 
 ### Usage
 

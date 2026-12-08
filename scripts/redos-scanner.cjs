@@ -225,6 +225,7 @@ function makeRegex(entry) {
   }
 
   if (type === "RegExp_constructor" || type === "RegExp_call") {
+    if (rawPattern.includes("<built at runtime>")) return { error: "DYNAMIC" };
     // Try to parse simple string-literal constructors:
     // new RegExp('pattern', 'flags') or new RegExp(`pattern`, 'flags')
     const simple = rawPattern.match(
@@ -258,7 +259,7 @@ function generateReport(results) {
     "",
     `**Date:** ${new Date().toISOString()}`,
     `**Scanner:** safe-regex (static) + dynamic timeout (${TIMEOUT_MS}ms)`,
-    `**Inventory:** ${INVENTORY_PATH}`,
+    `**Inventory:** ${path.relative(path.join(__dirname, ".."), INVENTORY_PATH)}`,
     "",
     "## Summary",
     "",
@@ -380,14 +381,13 @@ function main() {
 
     if (made.error === "DYNAMIC") {
       // Runtime-constructed regex — cannot evaluate statically.
-      // Cross-reference prior dynamic audit (subtask 1 parent) which found 0 vulnerabilities.
       results.push({
         ...entry,
         overall: "NEEDS_REVIEW",
         safeRegexResult: "SKIPPED_DYNAMIC",
         worstTime: undefined,
         worstPayload: null,
-        note: "Dynamically constructed — prior audit (subtask 1) tested with 17 payloads, worst case 4ms, 0 vulnerabilities found.",
+        note: "Built at runtime — timed through parseMoney/parseAll with 5,000-character inputs in test/redosPublicApi.test.ts.",
       });
       continue;
     }

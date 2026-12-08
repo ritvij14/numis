@@ -43,6 +43,8 @@ parseMoney("The total is $49.99");
 // => { original: "The total is $49.99", amount: 49.99, currency: "USD" }
 ```
 
+`parseMoney()` returns **only one** amount. If the text can contain several amounts, use `parseAll()`.
+
 ### Multiple Values
 
 Extract **all** monetary values from text:
@@ -74,7 +76,7 @@ parseAll("Price is $100-$200 or $500");
 `one hundred dollars`, `fifty euros`, `half a million`
 
 ### Fractional Magnitudes
-`quarter million dollars`, `half a billion euros`, `two thirds of a million`
+`quarter million dollars`, `half a billion euros`, `two thirds of a million`, `one and a half million dollars`, `a dollar and a half`
 
 ### Slang Terms
 `buck`, `quid`, `fiver` (5), `tenner` (10), `grand` (1000)
@@ -89,10 +91,12 @@ parseAll("Price is $100-$200 or $500");
 `€1.234,56` (European), `1'234.56 CHF` (Swiss), `R$150` (Brazilian)
 
 ### Negative Values
-`-$100`, `($50)`, `-€25.99`
+`-$100`, `minus 50 euros`, `-€25.99`
+
+Brackets are not a minus sign: `($50)` is 50.
 
 ### Ranges
-`$500 - $1000`, `€50 to €100`, `between $100 and $200`, `10k to 20k`
+`$500 - $1000`, `€50 to €100`, `between $100 and $200`, `10k to 20k`, `between 100 and 200 AUD`, `5 to 10 cents`
 
 ### Comparison Bounds
 `< 30k` (max: 30000), `> 2 Million USD` (min: 2000000)
@@ -103,7 +107,12 @@ parseAll("Price is $100-$200 or $500");
 
 ### parseMoney(text, options?)
 
-Extracts **one** monetary value from text.
+Extracts **one** monetary value from text. When the text contains several amounts, only one is returned and the others are ignored. It is usually the first, but some formats take priority (`"$5 and 10k"` gives 10,000). Use [`parseAll()`](#parsealltext) to get every amount.
+
+```ts
+parseMoney("Base: $100, shipping: $10-$20, tax: $8");
+// => { amount: 100, currency: "USD", ... }  // shipping and tax are not returned
+```
 
 **Parameters:**
 | Param | Type | Description |
@@ -146,7 +155,7 @@ parseMoney("-$50");
 
 ---
 
-### parseAll(text)
+### parseAll(text, options?)
 
 Extracts **all** monetary values from text.
 
@@ -154,6 +163,7 @@ Extracts **all** monetary values from text.
 | Param | Type | Description |
 |-------|------|-------------|
 | `text` | string | The text to search |
+| `options.defaultCurrency` | string | ISO-4217 code for results with no detected currency (e.g., `"USD"`) |
 
 **Returns:** `MonetaryExpression[]`
 
@@ -168,6 +178,7 @@ interface MonetaryExpression {
   max?: number;              // For ranges
   currency?: string;         // ISO-4217 code
   isRange?: boolean;
+  currencyWasDefault?: boolean; // true if currency came from defaultCurrency option
 }
 ```
 
@@ -209,6 +220,11 @@ parseMoney("I have 100", { defaultCurrency: "USD" });
 // Detected currency beats default
 parseMoney("$50", { defaultCurrency: "EUR" });
 // => { original: "$50", amount: 50, currency: "USD" }
+
+// parseAll applies it to each result without a currency
+parseAll("Paid 100 USD and 5 million later", { defaultCurrency: "EUR" });
+// => [{ raw: "100 USD", currency: "USD", ... },
+//     { raw: "5 million", currency: "EUR", currencyWasDefault: true, ... }]
 ```
 
 ---
@@ -232,6 +248,8 @@ try {
 }
 ```
 
+`parseAll()` also throws `MoneyParseError` for a reversed range such as `"Price: $100 - $50"`. `parseMoney()` returns the first amount instead.
+
 ### ValueOverflowError
 
 Thrown when a number exceeds JavaScript's safe integer limit (~9 quadrillion):
@@ -248,6 +266,8 @@ try {
 }
 ```
 
+`parseAll()` throws too, for the whole text, if any one amount in it is too large; the other amounts are not returned. Wrap it in `try`/`catch` when the text comes from users.
+
 ---
 
 ## Common Gotchas
@@ -262,6 +282,31 @@ parseMoney("I have 100");
 ```
 
 Use `defaultCurrency` option to handle this.
+
+### Only One Amount from parseMoney
+
+`parseMoney()` returns one amount, usually the first. For text with several amounts, use `parseAll()`:
+
+```ts
+parseMoney("$5 for coffee and $3 for tea");
+// => { amount: 5, currency: "USD", ... }
+
+parseAll("$5 for coffee and $3 for tea");
+// => [{ raw: "$5", amount: 5, ... }, { raw: "$3", amount: 3, ... }]
+```
+
+### Number Words in Ordinary Sentences
+
+Amounts written in words are found even without a currency, so ordinary words can be read as numbers:
+
+```ts
+parseAll("I'll be there in one hour");
+// => [{ raw: "one", amount: 1, ... }]
+```
+
+If this matters, ignore results whose `currency` is `undefined`, or, when you pass `defaultCurrency`, results with `currencyWasDefault: true`.
+
+Slang words on their own are read as amounts too, and these do have a currency: `parseAll("The buck stops here")` gives 1 USD.
 
 ### Input Length Limit
 
@@ -282,6 +327,8 @@ This prevents ReDoS (Regular Expression Denial of Service) attacks on pathologic
 parseMoney("€1.500");  // European symbol → 1,500
 parseMoney("$1.500");  // US symbol → 1.5
 ```
+
+In euros, a dot followed by exactly three digits is read as thousands (`€1.500`, `1.500 €`, `1.500 EUR`, `1.500 euros`), because euro amounts have two decimals. Numbers starting with `0.` stay decimals (`€0.285` = 0.285). So `€1.799` (a fuel price written English-style) is read as 1,799.
 
 Use clear formats: `$1,500.00` or `€1.500,00`.
 

@@ -294,9 +294,9 @@ npm run lint
 
 The library supports parsing monetary range expressions through the `parseMoney()` and `parseAll()` functions. Range parsing detects expressions containing two values with a separator between them.
 
-#### parseMoney Options
+#### parseMoney / parseAll Options
 
-The `parseMoney()` function accepts an optional `ParseOptions` object:
+`parseMoney()` and `parseAll()` accept an optional `ParseOptions` object (`parseAll` sets `currencyWasDefault: true` on each result that got the default):
 
 ```typescript
 interface ParseOptions {
@@ -339,7 +339,7 @@ parseMoney("$50", { defaultCurrency: "EUR" });
 
 **Magnitude suffix ranges** — Numbers with magnitude suffixes:
 
-- `"10k - 1M"` — k, thousand, m, million, b, billion
+- `"10k - 1M"` — k, thousand, m, mn, million, mil, mill, mln, mio, b, bn, billion, bil, bln
 - `"5 million to 10 million"`
 
 **Contextual phrase ranges** — Natural language ranges:
@@ -347,6 +347,12 @@ parseMoney("$50", { defaultCurrency: "EUR" });
 - `"between $100 and $200"`
 - `"from $50 to $100"`
 - `"range of $50 - $100"`
+- `"between 1 and 2 million euros"` — a magnitude or currency after the second amount applies to both
+- `"between 100 and 200 AUD"` — any currency word, slang, minor unit, ISO 4217 code or symbol counts
+- `"5 to 10 grand"` — 5,000–10,000 USD: a magnitude or `grand`/`fiver`/`tenner` after the second number also applies to the first, unless the first would then be larger (`"$500 to 2 million"` = 500–2,000,000)
+- `"5 to 10 cents"` — 0.05–0.10 USD; `matchRange(input, defaultCurrency?)` uses the default for minor units
+
+In `parseMoney`, `between X and Y` is a range only when the phrase has a currency or magnitude (`"between 2 and 5 days, fee $40"` gives $40).
 
 **Worded number ranges** — Written numbers:
 
@@ -359,7 +365,7 @@ parseMoney("$50", { defaultCurrency: "EUR" });
 - `"< 1,000 USD"` — with currency detection
 - `"> 50 dollars"` — currency from word
 
-Note: Currency symbol + comparison (e.g., `$< 30k`) is not supported.
+Note: Currency symbol + comparison (e.g., `$< 30k`) is not supported. In `parseAll`, a comparison needs a magnitude or a real currency (`"> 5 FPS"` is ignored).
 
 #### Output Format
 
@@ -404,9 +410,11 @@ interface MonetaryExpression {
 
 #### Validation Behavior
 
-- **Range validation**: The library validates that `min < max`. If min >= max, the parser returns `null` and falls back to single value parsing (returning just the first value as a regular amount).
+- **Range validation**: The library validates that `min < max`. What happens when min >= max depends on the function:
+  - `matchRange()` returns `null`, and `parseMoney()` falls back to a single value (`"$1000 - $500"` gives 1000 USD).
+  - `parseRange()` throws `MoneyParseError`.
+  - `parseAll()` throws `MoneyParseError` for the whole text (`"Price: $100 - $50"`), because it calls `parseRange()`. Wrap it in `try`/`catch` for user text.
 - **Currency consistency**: If both values have currency indicators, the first value's currency takes precedence.
-- **Invalid ranges**: Return `null` from `parseRange()` / `matchRange()`, fall back to single value in `parseMoney()`.
 
 #### Usage Examples
 
@@ -474,9 +482,9 @@ parseAll("between $100 and $200");
 
 #### Implementation
 
-- **Main module**: `src/patterns/ranges.ts` — Contains `matchRange()`, `parseRange()`, `matchComparisonOperator()`, `parseComparisonOperator()`, and `parseSingleValue()` functions
+- **Main module**: `src/patterns/ranges.ts` — Contains `matchRange()`, `parseRange()`, `matchComparisonOperator()`, `parseComparisonOperator()`, `parseSingleValue()` and `findContextualRanges()` (the `between`/`from`/`range of` phrases, shared by `parseMoney` and `parseAll`) functions
 - **Integration**: Range and comparison detection is integrated into `src/regexPipeline.ts` for `parseMoney()` and `src/parseAll.ts` for `parseAll()`
-- **Range separators**: Regex pattern `/\s*(?:-|–|—|to|through)\s*/i` matches hyphen, en-dash, em-dash, "to", and "through"
+- **Range separators**: `rangeSeparatorRegex` (`/(?:-|–|—|(?<![a-z])(?:to|through)(?![a-z]))/i`) matches hyphen, en-dash, em-dash, "to" and "through"; the words never split inside another word ("TOP", "Toronto")
 - **Comparison operators**: Regex pattern `/^(<|>)(\s*)(.+)/` matches `<` or `>` with optional whitespace and a value
 
 #### Pattern Modules
@@ -515,7 +523,8 @@ import { MONETARY_PATTERNS, MonetaryPattern } from "numis";
 // View all patterns
 console.log(MONETARY_PATTERNS.map((p) => p.type));
 // ['symbolRange', 'isoCodeRange', 'magnitudeRange', 'magnitudeRangeRightOnly',
-//  'contextualRange', 'comparison', 'symbol', 'isoCode', 'magnitude', 'contextual']
+//  'contextualRange', 'comparison', 'wordRange', 'symbol', 'isoCode', 'word',
+//  'magnitude', 'contextual']
 ```
 
 Range patterns are placed before single-value patterns to ensure ranges are detected as complete expressions.

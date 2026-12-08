@@ -207,11 +207,11 @@ describe("parseMoney - ranges", () => {
   });
 
   describe("ranges with contextual phrases", () => {
-    test("should parse 'between $100 and $200' as single value (not supported as range)", () => {
-      // Note: "between" phrases are not currently detected as ranges
-      // This falls back to parsing the first value
+    test("should parse 'between $100 and $200'", () => {
       const res = parseMoney("between $100 and $200");
-      expect(res.amount).toBe(100);
+      expect(res.isRange).toBe(true);
+      expect(res.min).toBe(100);
+      expect(res.max).toBe(200);
       expect(res.currency).toBe("USD");
     });
 
@@ -223,11 +223,11 @@ describe("parseMoney - ranges", () => {
       expect(res.currency).toBe("USD");
     });
 
-    test("should parse 'between 50 and 100 euros' as single value (not supported as range)", () => {
-      // Note: "between" phrases are not currently detected as ranges
-      // The parser extracts "100 euros" as the monetary expression
+    test("should parse 'between 50 and 100 euros'", () => {
       const res = parseMoney("between 50 and 100 euros");
-      expect(res.amount).toBe(100);
+      expect(res.isRange).toBe(true);
+      expect(res.min).toBe(50);
+      expect(res.max).toBe(100);
       expect(res.currency).toBe("EUR");
     });
   });

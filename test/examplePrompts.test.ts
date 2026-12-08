@@ -583,21 +583,9 @@ describe("Example Prompts from Demo Application", () => {
       expect(result.currency).toBe("USD");
     });
 
-    test("should parse '($50)'", () => {
-      const result = parseMoney("($50)");
-      expect(result.amount).toBe(-50);
-      expect(result.currency).toBe("USD");
-    });
-
     test("should parse '-100 USD'", () => {
       const result = parseMoney("-100 USD");
       expect(result.amount).toBe(-100);
-      expect(result.currency).toBe("USD");
-    });
-
-    test("should parse '($1,234.56)'", () => {
-      const result = parseMoney("($1,234.56)");
-      expect(result.amount).toBe(-1234.56);
       expect(result.currency).toBe("USD");
     });
   });

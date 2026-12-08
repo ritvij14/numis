@@ -6,6 +6,19 @@ import { ParseOptions } from "./types.js";
 const defaultPipeline = RegexPipeline.default();
 
 /**
+ * Throws MoneyParseError if options.defaultCurrency is set but is not a valid ISO-4217 code.
+ */
+export function assertValidDefaultCurrency(text: string, options?: ParseOptions): void {
+  if (options?.defaultCurrency === undefined) return;
+  if (!getCurrencyByCode(options.defaultCurrency)) {
+    throw new MoneyParseError(
+      `Invalid defaultCurrency: "${options.defaultCurrency}" is not a valid ISO-4217 currency code`,
+      text
+    );
+  }
+}
+
+/**
  * Parse a text string to extract monetary information.
  *
  * @param text The text to parse for monetary expressions
@@ -30,16 +43,7 @@ const defaultPipeline = RegexPipeline.default();
  * // => { original: "$50", currency: "USD", amount: 50 }
  */
 export function parseMoney(text: string, options?: ParseOptions): PipelineContext {
-  // Validate defaultCurrency if provided
-  if (options?.defaultCurrency !== undefined) {
-    const currencyInfo = getCurrencyByCode(options.defaultCurrency);
-    if (!currencyInfo) {
-      throw new MoneyParseError(
-        `Invalid defaultCurrency: "${options.defaultCurrency}" is not a valid ISO-4217 currency code`,
-        text
-      );
-    }
-  }
+  assertValidDefaultCurrency(text, options);
 
   return defaultPipeline.run(text, {
     defaultCurrency: options?.defaultCurrency,

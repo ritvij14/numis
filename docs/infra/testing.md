@@ -14,7 +14,7 @@ Each pattern parser has its own dedicated test file:
 |------|-------------|
 | `abbreviations.test.ts` | ISO-4217 currency codes (USD, EUR, GBP, etc.) |
 | `contextualPhrases.test.ts` | Contextual monetary expressions ("a dollar and 23 cents") |
-| `negativeNumbers.test.ts` | Negative amount detection ("-$100", "($50)") |
+| `negativeNumbers.test.ts` | Negative amount detection ("-$100", "minus 50"; brackets are not negative) |
 | `numbersWithSeparators.test.ts` | Formatted numbers ("1,234.56", "1.234,56") |
 | `numericWordCombos.test.ts` | Abbreviated numbers ("10k", "5m", "2bn") |
 | `plainNumbers.test.ts` | Basic numeric values ("123", "45.67") |
@@ -40,6 +40,10 @@ Each pattern parser has its own dedicated test file:
 | `defaultCurrency.test.ts` | Default currency fallback behavior |
 | `lazyInit.test.ts` | Lazy initialization of currency maps |
 | `decimalMagnitude.test.ts` | Decimal multipliers (0.5m = 500k) |
+| `magnitudeAbbreviations.test.ts` | Magnitude abbreviations mil, mill, mln, mio, bil, bln |
+| `parseAllCoverage.test.ts` | Every README format found by `parseAll`, plus non-money text that must stay empty |
+| `euroThousands.test.ts` | `€1.500` = 1,500 in euros; `$1.500` and `1.500 KWD` stay 1.5 |
+| `edgeCaseFixes.test.ts` | `$5 million dollars`, `a dollar and a half`, `between X and Y` in parseMoney, parseAll `defaultCurrency` |
 | `property.test.ts` | Property-based tests using fast-check |
 
 ### Demo Application Tests
@@ -84,7 +88,13 @@ npx jest --watch
 
 # Run only the package tests, loading the package with another Node binary
 NUMIS_CONSUMER_NODE="$(nvm which 18)" npx jest test/package
+
+# ReDoS check: rebuilds docs/infra/redos-inventory.md from src/, then writes
+# docs/infra/redos-scanner-report.md
+npm run redos-scan
 ```
+
+The scanner cannot run regexes built at runtime (`new RegExp(...)` from pieces). `test/redosPublicApi.test.ts` times those through `parseAll` and `parseMoney` with 5,000-character inputs; add a payload there when you add such a regex.
 
 ---
 

@@ -129,6 +129,10 @@ export class RegexPipeline {
       ctx.amount = -Math.abs(ctx.amount);
     }
 
+    // Steps check their own numbers, but a magnitude word can multiply a safe
+    // number past the limit ("$10000000000 million")
+    assertSafeValues([ctx.amount, ctx.min, ctx.max]);
+
     return ctx;
   }
 
@@ -160,7 +164,7 @@ export class RegexPipeline {
 // ---------------------------------------------------------------------------
 import { getCurrencyByCode } from "./currencyData.js";
 import { getNameToCodeMap } from "./currencyMapBuilder.js";
-import { MoneyParseError, ValueOverflowError } from "./errors.js";
+import { assertSafeValues, MoneyParseError, ValueOverflowError } from "./errors.js";
 import { matchContextualPhrase } from "./patterns/contextualPhrases.js";
 import { matchNumericWordCombo } from "./patterns/numericWordCombos.js";
 import { matchSlangTerm } from "./patterns/slangTerms.js";
@@ -168,7 +172,7 @@ import { matchFractionalWordedNumber, matchWordedNumber } from "./patterns/worde
 import { matchRegionalFormat } from "./patterns/regionalFormats.js";
 import { detectNegative } from "./patterns/negativeNumbers.js";
 import { matchMinorUnitOnly } from "./patterns/minorUnitsOnly.js";
-import { matchComparisonOperator, matchRange, rangeSeparatorRegex } from "./patterns/ranges.js";
+import { findContextualRanges, MAGNITUDE_WORDS, matchComparisonOperator, matchRange, rangeSeparatorRegex } from "./patterns/ranges.js";
 import { CURRENCY_SYMBOL_MAP } from "./patterns/symbols.js";
 
 // ---------------------------------------------------------------------------
@@ -252,16 +256,40 @@ const comparisonDetectionStep: PipelineStep = (input, ctx) => {
   return out;
 };
 
+const NUMBER_WITH_MAGNITUDE = new RegExp(
+  String.raw`\d\s*(?:[kmb]|${MAGNITUDE_WORDS.join("|")})\b`,
+  "i"
+);
+
 /** 1) Range detection step - runs before numeric detection to identify range expressions */
 const rangeDetectionStep: PipelineStep = (input, ctx) => {
   const out = clone(ctx);
+
+  // "and" is a range separator only in "between X and Y", and only when that
+  // phrase is about money, so "between 2 and 5 days, fee $40" stays $40.
+  const between = findContextualRanges(input).find((r) =>
+    /^between\b/i.test(input.slice(r.start))
+  );
+  if (between) {
+    const betweenResult = matchRange(`${between.left} - ${between.right}`, ctx.defaultCurrency);
+    const hasMagnitude = NUMBER_WITH_MAGNITUDE.test(`${between.left} ${between.right}`);
+    if (betweenResult && (betweenResult.currency || hasMagnitude)) {
+      out.isRange = true;
+      out.min = betweenResult.min ?? undefined;
+      out.max = betweenResult.max ?? undefined;
+      if (betweenResult.currency) {
+        out.currency = betweenResult.currency;
+      }
+      return out;
+    }
+  }
 
   // Quick check: if no range separator, skip loading the module
   if (!rangeSeparatorRegex.test(input)) {
     return out;
   }
 
-  const result = matchRange(input);
+  const result = matchRange(input, ctx.defaultCurrency);
 
   if (result) {
     out.isRange = true;
@@ -370,8 +398,10 @@ const numericDetectionStep: PipelineStep = (input, ctx) => {
   // ---------------------------------------------------------------------
   // 4) Fractional worded numbers ("half", "three quarters", "two thirds")
   // ---------------------------------------------------------------------
+  // In "a dollar and a half" the fraction belongs to the contextual phrase (step 5)
+  const fractionAfterAnd = /\band\s+(?:a|one|three)\s+(?:half|quarters?)\b/i.test(cleaned);
   const fractionalMatch = matchFractionalWordedNumber(cleaned);
-  if (fractionalMatch) {
+  if (fractionalMatch && !(fractionAfterAnd && matchContextualPhrase(cleaned))) {
     out.amount = fractionalMatch.value;
     return out;
   }

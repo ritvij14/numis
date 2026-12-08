@@ -8,9 +8,11 @@
 import { getCurrencyByCode } from "../currencyData.js";
 import { getNameToCodeMap } from "../currencyMapBuilder.js";
 import { ValueOverflowError } from "../errors.js";
+import { isEuroThousands } from "./regionalFormats.js";
 import {
   parseWordedNumber,
   parseFractionalWordedNumber,
+  TRAILING_FRACTIONS,
 } from "./wordedNumbers.js";
 
 interface ContextualParseResult {
@@ -20,6 +22,21 @@ interface ContextualParseResult {
 }
 
 const ARTICLES = new Set(["a", "an", "the"]);
+
+const MAGNITUDE_ABBREVIATIONS: Record<string, string> = {
+  mn: "million",
+  bn: "billion",
+  mil: "million",
+  mill: "million",
+  mln: "million",
+  mio: "million",
+  bil: "billion",
+  bln: "billion",
+};
+
+// A number with an optional currency symbol glued on ("5", "$5", "r$5", "€5").
+// Callers have already read the symbol's currency elsewhere.
+const SYMBOL_PREFIXED_NUMBER = /^(?:[a-z]{0,2}\$|[^\w\s(\-])?(\d+(?:\.\d+)?)$/;
 
 // Minor unit aliases (by token)
 const MINOR_UNIT_ALIASES: Record<
@@ -55,9 +72,13 @@ function parseAmountTokens(tokens: string[]): number {
   }
 
   // Handle hybrid pattern: digit followed by magnitude words (e.g., "2 million", "5 thousand")
-  if (stripped.length > 1 && /^\d+(?:\.\d+)?$/.test(stripped[0])) {
-    const numericPart = parseFloat(stripped[0]);
-    const wordedPart = stripped.slice(1).join(" ");
+  const leadingNumber = SYMBOL_PREFIXED_NUMBER.exec(stripped[0]);
+  if (stripped.length > 1 && leadingNumber) {
+    const numericPart = parseFloat(leadingNumber[1]);
+    const wordedPart = stripped
+      .slice(1)
+      .map((t) => MAGNITUDE_ABBREVIATIONS[t] ?? t)
+      .join(" ");
     try {
       const magnitudeValue = parseWordedNumber(wordedPart);
       return numericPart * magnitudeValue;
@@ -164,7 +185,10 @@ export function parseContextualPhrase(input: string): ContextualParseResult {
   }
 
   const majorAmountTokens = tokens.slice(0, currencyIndex);
-  const majorAmount = parseAmountTokens(majorAmountTokens);
+  const majorAmount =
+    majorAmountTokens.length === 1 && isEuroThousands(majorAmountTokens[0], currencyCode)
+      ? parseFloat(majorAmountTokens[0].replace(".", ""))
+      : parseAmountTokens(majorAmountTokens);
 
   // Check for optional minor part
   let value = majorAmount;
@@ -178,8 +202,15 @@ export function parseContextualPhrase(input: string): ContextualParseResult {
   const hasAnd = afterCurrency.length > 0 && afterCurrency[0] === "and";
   const afterConnector = hasAnd ? afterCurrency.slice(1) : afterCurrency;
   const minorIndex = afterConnector.findIndex((t) => t in MINOR_UNIT_ALIASES);
+  const trailingFraction = hasAnd
+    ? TRAILING_FRACTIONS[afterConnector.slice(0, 2).join(" ")]
+    : undefined;
 
-  if (minorIndex !== -1) {
+  if (trailingFraction !== undefined) {
+    // "a dollar and a half" -> 1.5
+    value = majorAmount + trailingFraction;
+    rawEndIndex = currencyIndex + 4;
+  } else if (minorIndex !== -1) {
     // Found explicit minor unit
     const minorAmountTokens = afterConnector.slice(0, minorIndex);
     const minorToken = afterConnector[minorIndex];
@@ -275,7 +306,9 @@ export function matchContextualPhrase(
           ...result,
           raw: tokens.slice(start, start + rawLen).join(" "),
         };
-      } catch {
+      } catch (error) {
+        // Dropping the number would turn "9999999999 million dollars" into 1 million
+        if (error instanceof ValueOverflowError) throw error;
         // Try shifting start one token later (narrowing prefix)
         continue;
       }
@@ -293,10 +326,10 @@ export function matchContextualPhrase(
   };
 
   for (let i = 0; i < tokens.length - 1; i++) {
-    const numMatch = /^\d+(?:\.\d+)?$/.test(tokens[i]);
-    const mag = tokens[i + 1];
+    const numMatch = SYMBOL_PREFIXED_NUMBER.exec(tokens[i]);
+    const mag = MAGNITUDE_ABBREVIATIONS[tokens[i + 1]] ?? tokens[i + 1];
     if (numMatch && magnitudeValues[mag]) {
-      const value = parseFloat(tokens[i]) * magnitudeValues[mag];
+      const value = parseFloat(numMatch[1]) * magnitudeValues[mag];
       // Capture any trailing words as part of the raw match (up to WINDOW_SIZE)
       const end = Math.min(tokens.length, i + WINDOW_SIZE);
       const raw = tokens.slice(i, end).join(" ");

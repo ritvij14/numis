@@ -1,9 +1,8 @@
 /**
  * Negative Number Detection
  * ==========================
- * Detects negative monetary amounts using:
- * 1. Negative prefixes: "-", "minus", "negative"
- * 2. Parentheses notation: (100) implies -100
+ * Detects negative monetary amounts using a prefix: "-", "minus", "negative".
+ * Brackets are not a minus sign: "(2 million)" in prose is an aside.
  *
  * This module provides utilities for detecting negative indicators
  * in monetary strings, which should be applied early in the pipeline
@@ -16,40 +15,19 @@ export interface NegativeDetectionResult {
 }
 
 /**
- * Detects if the input contains negative indicators.
- * Checks for:
- * - Negative prefixes: "-", "minus", "negative"
- * - Parentheses notation: (amount), (amount) currency, or variations
+ * Detects a negative prefix: "-", "minus", "negative".
  *
  * @param input The text to check for negative indicators
  * @returns Detection result with isNegative flag and optionally cleaned input
  */
+// A bracket is not a sign itself, but a sign inside one still counts: "(-$50)".
+const NEGATIVE_PREFIX = /^\(?\s*(?:[-−–—]|minus\b|negative\b)\s*/i;
+
 export function detectNegative(input: string): NegativeDetectionResult {
   const trimmed = input.trim();
 
-  // 1) Check for parentheses notation with optional trailing currency
-  // Matches: (100), ($100), (100 USD), (100) USD, (€50), etc.
-  // Pattern: (content) optionally followed by whitespace and more text
-  const parenMatch = /^\(([^)]+)\)(.*)$/.exec(trimmed);
-  if (parenMatch) {
-    const innerContent = parenMatch[1].trim();
-    const trailingContent = parenMatch[2].trim();
-
-    // Reconstruct the cleaned input: content from inside parentheses + any trailing text
-    const cleanedInput = trailingContent
-      ? `${innerContent} ${trailingContent}`
-      : innerContent;
-
-    return {
-      isNegative: true,
-      cleanedInput: cleanedInput,
-    };
-  }
-
-  // 2) Check for negative prefix: "-", "minus", "negative"
   // Pattern matches these at the start of the string (with optional whitespace)
-  const prefixPattern = /^(?:[-−–—]|minus\b|negative\b)\s*/i;
-  const prefixMatch = prefixPattern.exec(trimmed);
+  const prefixMatch = NEGATIVE_PREFIX.exec(trimmed);
   if (prefixMatch) {
     return {
       isNegative: true,
@@ -64,23 +42,13 @@ export function detectNegative(input: string): NegativeDetectionResult {
 }
 
 /**
- * Checks if the input uses parentheses notation for negative numbers.
- * @param input The text to check
- * @returns true if the input is wrapped in parentheses
- */
-export function hasParenthesesNotation(input: string): boolean {
-  const trimmed = input.trim();
-  return /^\([^)]+\)$/.test(trimmed);
-}
-
-/**
  * Checks if the input has a negative prefix.
  * @param input The text to check
  * @returns true if the input starts with a negative prefix
  */
 export function hasNegativePrefix(input: string): boolean {
   const trimmed = input.trim();
-  return /^(?:[-−–—]|minus\b|negative\b)\s*/i.test(trimmed);
+  return NEGATIVE_PREFIX.test(trimmed);
 }
 
 /**

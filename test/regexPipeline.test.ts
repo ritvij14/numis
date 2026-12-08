@@ -411,13 +411,12 @@ describe("RegexPipeline", () => {
       expect(result.amount).toBeCloseTo(1.23);
     });
 
-    test("should handle single period with 3 digits as decimal (ambiguous case)", () => {
+    test("should read single period with 3 digits as thousands in euros, decimal otherwise", () => {
       const pipeline = RegexPipeline.default();
 
-      // Single period with 3 digits is now treated as decimal (US format)
-      // This is ambiguous, but decimal is the default for single period
+      // Euro amounts have 2 decimals and euro countries write thousands with a dot
       const euroResult = pipeline.run("€1.500");
-      expect(euroResult.amount).toBeCloseTo(1.5);
+      expect(euroResult.amount).toBe(1500);
 
       const dollarResult = pipeline.run("$1.500");
       expect(dollarResult.amount).toBeCloseTo(1.5);
@@ -482,41 +481,22 @@ describe("RegexPipeline", () => {
       });
     });
 
-    describe("Parentheses notation", () => {
-      test('should parse "(100) USD" as negative', () => {
-        const pipeline = RegexPipeline.default();
-        const result = pipeline.run("(100) USD");
+    describe("Brackets are not a minus sign", () => {
+      test.each([
+        ["(100) USD", 100, "USD"],
+        ["(50.50) EUR", 50.5, "EUR"],
+        ["($100)", 100, "USD"],
+        ["(€50)", 50, "EUR"],
+        ["(1,234.56) USD", 1234.56, "USD"],
+        ["(1.234,56 €)", 1234.56, "EUR"],
+        ["(5m) EUR", 5000000, "EUR"],
+        ["(10 quid)", 10, "GBP"],
+      ])("%s", (input, amount, currency) => {
+        const result = RegexPipeline.default().run(input);
 
-        expect(result.currency).toBe("USD");
-        expect(result.amount).toBe(-100);
-        expect(result.isNegative).toBe(true);
-      });
-
-      test('should parse "(50.50) EUR" with decimal', () => {
-        const pipeline = RegexPipeline.default();
-        const result = pipeline.run("(50.50) EUR");
-
-        expect(result.currency).toBe("EUR");
-        expect(result.amount).toBeCloseTo(-50.5);
-        expect(result.isNegative).toBe(true);
-      });
-
-      test('should parse "($100)" with currency symbol inside', () => {
-        const pipeline = RegexPipeline.default();
-        const result = pipeline.run("($100)");
-
-        expect(result.currency).toBe("USD");
-        expect(result.amount).toBe(-100);
-        expect(result.isNegative).toBe(true);
-      });
-
-      test('should parse "(€50)" with currency symbol inside', () => {
-        const pipeline = RegexPipeline.default();
-        const result = pipeline.run("(€50)");
-
-        expect(result.currency).toBe("EUR");
-        expect(result.amount).toBe(-50);
-        expect(result.isNegative).toBe(true);
+        expect(result.amount).toBeCloseTo(amount);
+        expect(result.currency).toBe(currency);
+        expect(result.isNegative).toBeUndefined();
       });
     });
 
@@ -524,15 +504,6 @@ describe("RegexPipeline", () => {
       test('should parse "-$1,234.56" with thousands separator', () => {
         const pipeline = RegexPipeline.default();
         const result = pipeline.run("-$1,234.56");
-
-        expect(result.currency).toBe("USD");
-        expect(result.amount).toBeCloseTo(-1234.56);
-        expect(result.isNegative).toBe(true);
-      });
-
-      test('should parse "(1,234.56) USD" with thousands separator', () => {
-        const pipeline = RegexPipeline.default();
-        const result = pipeline.run("(1,234.56) USD");
 
         expect(result.currency).toBe("USD");
         expect(result.amount).toBeCloseTo(-1234.56);
@@ -553,15 +524,6 @@ describe("RegexPipeline", () => {
       test('should parse "-1.234,56 €" European format', () => {
         const pipeline = RegexPipeline.default();
         const result = pipeline.run("-1.234,56 €");
-
-        expect(result.currency).toBe("EUR");
-        expect(result.amount).toBeCloseTo(-1234.56);
-        expect(result.isNegative).toBe(true);
-      });
-
-      test('should parse "(1.234,56 €)" European format with parentheses', () => {
-        const pipeline = RegexPipeline.default();
-        const result = pipeline.run("(1.234,56 €)");
 
         expect(result.currency).toBe("EUR");
         expect(result.amount).toBeCloseTo(-1234.56);
@@ -617,15 +579,6 @@ describe("RegexPipeline", () => {
         expect(result.isNegative).toBe(true);
       });
 
-      test('should parse "(5m) EUR"', () => {
-        const pipeline = RegexPipeline.default();
-        const result = pipeline.run("(5m) EUR");
-
-        expect(result.currency).toBe("EUR");
-        expect(result.amount).toBe(-5000000);
-        expect(result.isNegative).toBe(true);
-      });
-
       test('should parse "minus 2.5k GBP"', () => {
         const pipeline = RegexPipeline.default();
         const result = pipeline.run("minus 2.5k GBP");
@@ -643,15 +596,6 @@ describe("RegexPipeline", () => {
 
         expect(result.currency).toBe("USD");
         expect(result.amount).toBe(-5);
-        expect(result.isNegative).toBe(true);
-      });
-
-      test('should parse "(10 quid)"', () => {
-        const pipeline = RegexPipeline.default();
-        const result = pipeline.run("(10 quid)");
-
-        expect(result.currency).toBe("GBP");
-        expect(result.amount).toBe(-10);
         expect(result.isNegative).toBe(true);
       });
     });

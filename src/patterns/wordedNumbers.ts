@@ -86,6 +86,28 @@ const FRACTIONS: Record<string, number> = {
   thirds: 1 / 3,
 };
 
+/** Fractions that can follow "<amount> <unit> and" ("a dollar and a half", "a grand and a half"). */
+export const TRAILING_FRACTIONS: Record<string, number> = {
+  "a half": 0.5,
+  "one half": 0.5,
+  "a quarter": 0.25,
+  "one quarter": 0.25,
+  "three quarters": 0.75,
+};
+
+const MIXED_NUMBER_REGEX = new RegExp(
+  `^(.+?) and (${Object.keys(TRAILING_FRACTIONS).join("|")})` +
+    `(?: (?:of )?(?:a )?(${Object.keys(SCALES).join("|")}))?$`
+);
+
+/** Every single word that can be part of a worded number. */
+export const NUMBER_WORDS: string[] = [
+  ...Object.keys(BASIC_NUMBERS),
+  ...Object.keys(TENS),
+  ...Object.keys(SCALES),
+  ...Object.keys(FRACTIONS),
+];
+
 /**
  * Mapping of multiplier words for fractions (e.g., "two thirds", "three quarters")
  */
@@ -174,6 +196,21 @@ function tokenize(input: string): string[] {
 export function parseFractionalWordedNumber(input: string): number {
   if (!input || typeof input !== "string") {
     throw new Error("Input must be a non-empty string");
+  }
+
+  // Mixed number: "one and a half", "2 and a quarter million" (before "and" is stripped)
+  const mixed = MIXED_NUMBER_REGEX.exec(input.toLowerCase().trim().replace(/\s+/g, " "));
+  if (mixed) {
+    const whole = /^\d+(?:\.\d+)?$/.test(mixed[1])
+      ? parseFloat(mixed[1])
+      : parseWordedNumber(mixed[1]);
+    const result = (whole + TRAILING_FRACTIONS[mixed[2]]) * (mixed[3] ? SCALES[mixed[3]] : 1);
+    if (result > Number.MAX_SAFE_INTEGER) {
+      throw new ValueOverflowError(
+        `Number ${result} exceeds maximum safe integer (${Number.MAX_SAFE_INTEGER})`
+      );
+    }
+    return result;
   }
 
   const normalized = normalizeInput(input);
@@ -386,6 +423,7 @@ const ALL_FRACTION_WORDS = new Set([
   ...Object.keys(SCALES),
   "a",
   "of",
+  "and", // "one and a half"; never starts a run (see matchFractionalWordedNumber)
 ]);
 
 function isValidWordedToken(token: string): boolean {
@@ -430,8 +468,11 @@ export function matchFractionalWordedNumber(
 
   let i = 0;
   while (i < tokens.length) {
-    // Skip tokens that are not valid fractional words
-    while (i < tokens.length && !isValidFractionToken(tokens[i])) {
+    // Skip tokens that are not valid fractional words; a run never starts with "and"
+    while (
+      i < tokens.length &&
+      (!isValidFractionToken(tokens[i]) || tokens[i].toLowerCase() === "and")
+    ) {
       i++;
     }
     if (i >= tokens.length) break;
@@ -445,6 +486,8 @@ export function matchFractionalWordedNumber(
     // Only try prefixes up to the bounded window to avoid O(n²) on long garbage runs.
     const windowEnd = Math.min(j, i + MAX_FRACTION_WINDOW);
     for (let end = windowEnd - 1; end >= i; end--) {
+      // "one and a half and" would lose its "and" and misparse as "one half"
+      if (tokens[end].toLowerCase() === "and") continue;
       const candidate = tokens.slice(i, end + 1).join(" ");
       try {
         const value = parseFractionalWordedNumber(candidate);
