@@ -248,6 +248,8 @@ try {
 }
 ```
 
+`parseAll()` also throws `MoneyParseError` for a reversed range such as `"Price: $100 - $50"`. `parseMoney()` returns the first amount instead.
+
 ### ValueOverflowError
 
 Thrown when a number exceeds JavaScript's safe integer limit (~9 quadrillion):

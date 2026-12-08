@@ -410,9 +410,11 @@ interface MonetaryExpression {
 
 #### Validation Behavior
 
-- **Range validation**: The library validates that `min < max`. If min >= max, the parser returns `null` and falls back to single value parsing (returning just the first value as a regular amount).
+- **Range validation**: The library validates that `min < max`. What happens when min >= max depends on the function:
+  - `matchRange()` returns `null`, and `parseMoney()` falls back to a single value (`"$1000 - $500"` gives 1000 USD).
+  - `parseRange()` throws `MoneyParseError`.
+  - `parseAll()` throws `MoneyParseError` for the whole text (`"Price: $100 - $50"`), because it calls `parseRange()`. Wrap it in `try`/`catch` for user text.
 - **Currency consistency**: If both values have currency indicators, the first value's currency takes precedence.
-- **Invalid ranges**: Return `null` from `parseRange()` / `matchRange()`, fall back to single value in `parseMoney()`.
 
 #### Usage Examples
 
