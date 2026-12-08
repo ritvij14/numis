@@ -204,7 +204,7 @@ export function matchRange(input: string): RangeParseResult | null {
   // BUT don't fallback to plain number if the part contains magnitude words or currency context
   if (!firstValue && maxValue !== null) {
     const hasMagnitudeOrCurrency =
-      /(\b(hundred|thousand|million|billion|trillion|k|m|b)\b|dollars?|euros?|pounds?|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw)/i.test(
+      /(\b(hundred|thousand|million|billion|trillion|k|m|b|mil|mill|mln|mio|bil|bln)\b|dollars?|euros?|pounds?|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw)/i.test(
         parts[0]
       );
     if (!hasMagnitudeOrCurrency) {
@@ -216,7 +216,7 @@ export function matchRange(input: string): RangeParseResult | null {
   }
   if (!secondValue && minValue !== null) {
     const hasMagnitudeOrCurrency =
-      /(\b(hundred|thousand|million|billion|trillion|k|m|b)\b|dollars?|euros?|pounds?|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw)/i.test(
+      /(\b(hundred|thousand|million|billion|trillion|k|m|b|mil|mill|mln|mio|bil|bln)\b|dollars?|euros?|pounds?|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw)/i.test(
         parts[1]
       );
     if (!hasMagnitudeOrCurrency) {
@@ -232,11 +232,11 @@ export function matchRange(input: string): RangeParseResult | null {
   // But NOT "5k to 10k" where both sides already have magnitude.
   if (firstValue && secondValue && minValue !== null && maxValue !== null) {
     const firstHasMagnitude =
-      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)\b/i.test(
+      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/i.test(
         parts[0]
       );
     const secondHasMagnitude =
-      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)\b/i.test(
+      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/i.test(
         parts[1]
       );
     if (!firstHasMagnitude && secondHasMagnitude && maxValue >= 1000) {
@@ -344,11 +344,11 @@ export function parseRange(input: string): RangeParseResult | null {
     // But NOT "5k to 10k" where both sides have magnitude
     // Check for magnitude anywhere (not just at start) to handle "from 5k" correctly
     const firstHasMagnitude =
-      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)\b/i.test(
+      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/i.test(
         parts[0]
       );
     const secondHasMagnitude =
-      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)\b/i.test(
+      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/i.test(
         parts[1]
       );
     if (!firstHasMagnitude && secondHasMagnitude && secondValue.value >= 1000) {

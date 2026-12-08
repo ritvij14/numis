@@ -21,6 +21,15 @@ interface ContextualParseResult {
 
 const ARTICLES = new Set(["a", "an", "the"]);
 
+const MAGNITUDE_ABBREVIATIONS: Record<string, string> = {
+  mil: "million",
+  mill: "million",
+  mln: "million",
+  mio: "million",
+  bil: "billion",
+  bln: "billion",
+};
+
 // Minor unit aliases (by token)
 const MINOR_UNIT_ALIASES: Record<
   string,
@@ -57,7 +66,10 @@ function parseAmountTokens(tokens: string[]): number {
   // Handle hybrid pattern: digit followed by magnitude words (e.g., "2 million", "5 thousand")
   if (stripped.length > 1 && /^\d+(?:\.\d+)?$/.test(stripped[0])) {
     const numericPart = parseFloat(stripped[0]);
-    const wordedPart = stripped.slice(1).join(" ");
+    const wordedPart = stripped
+      .slice(1)
+      .map((t) => MAGNITUDE_ABBREVIATIONS[t] ?? t)
+      .join(" ");
     try {
       const magnitudeValue = parseWordedNumber(wordedPart);
       return numericPart * magnitudeValue;
@@ -294,7 +306,7 @@ export function matchContextualPhrase(
 
   for (let i = 0; i < tokens.length - 1; i++) {
     const numMatch = /^\d+(?:\.\d+)?$/.test(tokens[i]);
-    const mag = tokens[i + 1];
+    const mag = MAGNITUDE_ABBREVIATIONS[tokens[i + 1]] ?? tokens[i + 1];
     if (numMatch && magnitudeValues[mag]) {
       const value = parseFloat(tokens[i]) * magnitudeValues[mag];
       // Capture any trailing words as part of the raw match (up to WINDOW_SIZE)

@@ -3,7 +3,7 @@
 > **Auto-generated. Do not edit manually.**
 > Updated automatically after agent sessions via the shared `Stop` hook.
 > To regenerate manually: `bash scripts/generate-tree.sh`
-> Last generated: 2026-12-05 21:16:46 UTC
+> Last generated: 2026-12-06 06:37:26 UTC
 
 ---
 
@@ -34,6 +34,7 @@
 │   └── session-changed
 ├── .changeset
 │   ├── config.json
+│   ├── magnitude-abbreviations.md
 │   └── README.md
 ├── .claude
 │   ├── skills -> ../.agents/skills
@@ -179,6 +180,7 @@
 │   ├── errors.test.ts
 │   ├── examplePrompts.test.ts
 │   ├── lazyInit.test.ts
+│   ├── magnitudeAbbreviations.test.ts
 │   ├── parseAll.audit.test.ts
 │   ├── parseAll.test.ts
 │   ├── parseAllRange.test.ts

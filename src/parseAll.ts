@@ -127,7 +127,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
   {
     type: "magnitudeRange",
     regex:
-      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)(?:\s*)(?:-|–|—|to|through)(?:\s*)(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)\b/gi,
+      /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s*)(?:-|–|—|to|through)(?:\s*)(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/gi,
     isRange: true,
     parser: (match: string) => {
       const result = parseRange(match);
@@ -148,7 +148,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
   {
     type: "magnitudeRangeRightOnly",
     regex:
-      /\b(\d+(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)(?:\s+(?:dollars?|euros?|pounds?|dirhams?|rupees?| francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))?\b/gi,
+      /\b(\d+(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s+(?:dollars?|euros?|pounds?|dirhams?|rupees?| francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))?\b/gi,
     isRange: true,
     parser: (match: string) => {
       const result = parseRange(match);
@@ -188,7 +188,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
   // These are treated as bounded ranges where one side is null
   {
     type: "comparison",
-    regex: /(<|>)(\s*)(\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?:\s*(?:k|thousand|m|mn|million|b|bn|billion|usd|eur|gbp|chf|inr|cny|jpy|krw|dollars?|euros?|pounds?))?/gi,
+    regex: /(<|>)(\s*)(\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?:\s*(?:k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln|usd|eur|gbp|chf|inr|cny|jpy|krw|dollars?|euros?|pounds?))?/gi,
     isRange: true,
     parser: (match: string) => {
       const result = parseComparisonOperator(match);
@@ -245,7 +245,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
   // 7. Magnitude suffixes: "10k", "5M", "2bn"
   {
     type: "magnitude",
-    regex: /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)\b/gi,
+    regex: /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/gi,
     isRange: false,
     parser: (match: string) => {
       const result = matchNumericWordCombo(match);
@@ -533,7 +533,7 @@ function findRangeMatches(input: string): Array<{
 
   // Strategy 3b: Magnitude on BOTH sides (e.g., "5k to 10k", "1M - 2M", "1 million to 10 million")
   const magnitudeBothSidesRegex =
-    /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)(?:\s*)(?:-|–|—|to|through)(?:\s*)(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)\b/gi;
+    /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s*)(?:-|–|—|to|through)(?:\s*)(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/gi;
 
   while ((match = magnitudeBothSidesRegex.exec(input)) !== null) {
     const rangeText = match[0];
@@ -561,7 +561,7 @@ function findRangeMatches(input: string): Array<{
   // This handles cases where only the right side has the magnitude suffix
   // IMPORTANT: Must come BEFORE plain number ranges to avoid matching "5 to 10" before "5 to 10 million"
   const magnitudeRightOnlyRegex =
-    /\b(\d+(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)(?:\s+(?:dollars?|euros?|pounds?|dirhams?|rupees?| francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))?\b/gi;
+    /\b(\d+(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s+(?:dollars?|euros?|pounds?|dirhams?|rupees?| francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))?\b/gi;
 
   while ((match = magnitudeRightOnlyRegex.exec(input)) !== null) {
     const rangeText = match[0];

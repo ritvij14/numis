@@ -149,6 +149,7 @@ Matches numbers with suffix multipliers.
 - Decimal multipliers work (`1.5m` = 1,500,000)
 - Suffixes: k/K (thousand), m/M (million), b/B (billion)
 - **2026-04-04:** Added comma separator support (`1,000k` → 1,000,000, `2,500m` → 2,500,000,000)
+- **2026-12-06:** Added abbreviation suffixes `mil`, `mill`, `mln`, `mio` (million) and `bil`, `bln` (billion), e.g. `5mil` → 5,000,000. `mil` always means million, even with Spanish/Portuguese currencies (`5 mil pesos` → 5,000,000 MXN, not 5,000)
 
 ### slangTerms.ts
 
@@ -175,6 +176,7 @@ Complex phrases with articles and optional minor units.
 - Major + minor unit combinations: `five euros and fifty cents`
 - Supports both numeric and worded amounts
 - **2026-04-04:** Added support for digit + magnitude without currency (`10 million` → 10,000,000, `5 thousand` → 5,000)
+- **2026-12-06:** Digit + abbreviation works the same way (`5 mil dollars`, `2 bln EUR`, `5 mio`)
 
 ### minorUnitsOnly.ts
 

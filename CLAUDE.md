@@ -14,6 +14,7 @@
 │   └── session-changed
 ├── .changeset
 │   ├── config.json
+│   ├── magnitude-abbreviations.md
 │   └── README.md
 ├── .claude
 │   ├── skills -> ../.agents/skills
@@ -87,6 +88,7 @@
 │   ├── errors.test.ts
 │   ├── examplePrompts.test.ts
 │   ├── lazyInit.test.ts
+│   ├── magnitudeAbbreviations.test.ts
 │   ├── parseAll.audit.test.ts
 │   ├── parseAll.test.ts
 │   ├── parseAllRange.test.ts

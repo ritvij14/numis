@@ -339,7 +339,7 @@ parseMoney("$50", { defaultCurrency: "EUR" });
 
 **Magnitude suffix ranges** — Numbers with magnitude suffixes:
 
-- `"10k - 1M"` — k, thousand, m, million, b, billion
+- `"10k - 1M"` — k, thousand, m, mn, million, mil, mill, mln, mio, b, bn, billion, bil, bln
 - `"5 million to 10 million"`
 
 **Contextual phrase ranges** — Natural language ranges:

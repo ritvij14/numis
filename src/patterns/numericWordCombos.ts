@@ -23,6 +23,12 @@ const MAGNITUDE_MULTIPLIERS: Record<string, number> = {
   m: 1000000,
   b: 1000000000,
   bn: 1000000000,
+  mil: 1000000,
+  mill: 1000000,
+  mln: 1000000,
+  mio: 1000000,
+  bil: 1000000000,
+  bln: 1000000000,
 };
 
 /**
@@ -71,7 +77,7 @@ export function parseNumericWordCombo(input: string): number {
 
   // Match pattern: digits with optional comma separators (or plain digits), optional decimal point with digits, then magnitude suffix
   // Handles: 10k, 5m, 1,000k, 2,500m, 1.5k, 2.5m, 2bn
-  const match = /^(\d+(?:,\d{3})*(?:\.\d+)?)(bn|[kmb])$/i.exec(normalized);
+  const match = /^(\d+(?:,\d{3})*(?:\.\d+)?)(mill|mil|mln|mio|bil|bln|bn|[kmb])$/i.exec(normalized);
 
   if (!match) {
     throw new Error(`Invalid numeric-word combo format: "${input}"`);
@@ -105,7 +111,7 @@ export function parseNumericWordCombo(input: string): number {
 function buildNumericWordComboRegex(): RegExp {
   // Match patterns like: 10k, 5m, 2b, 1.5k, 2.5m, 2bn
   // Also handles comma separators: 1,000k, 2,500m, 10,000b
-  const pattern = "(\\d+(?:,\\d{3})*(?:\\.\\d+)?(?:bn|[kmb]))";
+  const pattern = "(\\d+(?:,\\d{3})*(?:\\.\\d+)?(?:mill|mil|mln|mio|bil|bln|bn|[kmb]))";
   return new RegExp(`\\b${pattern}\\b`, "gi");
 }
 
