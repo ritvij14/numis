@@ -37,6 +37,8 @@ const MINOR_UNIT_MAP: Record<string, MinorUnitInfo> = {
   pence: { defaultCurrency: "GBP" },
 };
 
+export const MINOR_UNIT_WORDS: string[] = Object.keys(MINOR_UNIT_MAP);
+
 function normalizeInput(input: string): string {
   return input.toLowerCase().trim().replace(/\s+/g, " ");
 }

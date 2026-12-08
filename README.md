@@ -43,6 +43,8 @@ parseMoney("The total is $49.99");
 // => { original: "The total is $49.99", amount: 49.99, currency: "USD" }
 ```
 
+`parseMoney()` returns **only the first** amount it finds. If the text can contain several amounts, use `parseAll()`.
+
 ### Multiple Values
 
 Extract **all** monetary values from text:
@@ -103,7 +105,12 @@ parseAll("Price is $100-$200 or $500");
 
 ### parseMoney(text, options?)
 
-Extracts **one** monetary value from text.
+Extracts **one** monetary value from text. When the text contains several amounts, only the first one is returned; the others are ignored. Use [`parseAll()`](#parsealltext) to get every amount.
+
+```ts
+parseMoney("Base: $100, shipping: $10-$20, tax: $8");
+// => { amount: 100, currency: "USD", ... }  // shipping and tax are not returned
+```
 
 **Parameters:**
 | Param | Type | Description |
@@ -262,6 +269,29 @@ parseMoney("I have 100");
 ```
 
 Use `defaultCurrency` option to handle this.
+
+### Only One Amount from parseMoney
+
+`parseMoney()` stops at the first amount. For text with several amounts, use `parseAll()`:
+
+```ts
+parseMoney("$5 for coffee and $3 for tea");
+// => { amount: 5, currency: "USD", ... }
+
+parseAll("$5 for coffee and $3 for tea");
+// => [{ raw: "$5", amount: 5, ... }, { raw: "$3", amount: 3, ... }]
+```
+
+### Number Words in Ordinary Sentences
+
+Amounts written in words are found even without a currency, so ordinary words can be read as numbers:
+
+```ts
+parseAll("I'll be there in one hour");
+// => [{ raw: "one", amount: 1, ... }]
+```
+
+If this matters, ignore results whose `currency` is `undefined`.
 
 ### Input Length Limit
 

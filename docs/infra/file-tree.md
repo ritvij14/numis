@@ -3,7 +3,7 @@
 > **Auto-generated. Do not edit manually.**
 > Updated automatically after agent sessions via the shared `Stop` hook.
 > To regenerate manually: `bash scripts/generate-tree.sh`
-> Last generated: 2026-12-06 06:37:26 UTC
+> Last generated: 2026-12-08 08:44:42 UTC
 
 ---
 
@@ -35,6 +35,7 @@
 ├── .changeset
 │   ├── config.json
 │   ├── magnitude-abbreviations.md
+│   ├── parse-all-coverage.md
 │   └── README.md
 ├── .claude
 │   ├── skills -> ../.agents/skills
@@ -183,6 +184,7 @@
 │   ├── magnitudeAbbreviations.test.ts
 │   ├── parseAll.audit.test.ts
 │   ├── parseAll.test.ts
+│   ├── parseAllCoverage.test.ts
 │   ├── parseAllRange.test.ts
 │   ├── parseMoney.test.ts
 │   ├── parseMoneyRange.test.ts

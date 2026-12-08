@@ -26,6 +26,8 @@ const SLANG_MAP: Record<string, SlangUnit> = {
   grands: { currency: "USD", unit: 1000 },
 };
 
+export const SLANG_WORDS: string[] = Object.keys(SLANG_MAP);
+
 // Cents word map for "buck fifty" style expressions
 const CENTS_WORD_MAP: Record<string, number> = {
   ten: 0.10,

@@ -515,7 +515,8 @@ import { MONETARY_PATTERNS, MonetaryPattern } from "numis";
 // View all patterns
 console.log(MONETARY_PATTERNS.map((p) => p.type));
 // ['symbolRange', 'isoCodeRange', 'magnitudeRange', 'magnitudeRangeRightOnly',
-//  'contextualRange', 'comparison', 'symbol', 'isoCode', 'magnitude', 'contextual']
+//  'contextualRange', 'comparison', 'wordRange', 'symbol', 'isoCode', 'word',
+//  'magnitude', 'contextual']
 ```
 
 Range patterns are placed before single-value patterns to ensure ranges are detected as complete expressions.

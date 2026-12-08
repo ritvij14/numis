@@ -22,6 +22,8 @@ interface ContextualParseResult {
 const ARTICLES = new Set(["a", "an", "the"]);
 
 const MAGNITUDE_ABBREVIATIONS: Record<string, string> = {
+  mn: "million",
+  bn: "billion",
   mil: "million",
   mill: "million",
   mln: "million",
@@ -305,10 +307,12 @@ export function matchContextualPhrase(
   };
 
   for (let i = 0; i < tokens.length - 1; i++) {
-    const numMatch = /^\d+(?:\.\d+)?$/.test(tokens[i]);
+    // Allow a currency symbol glued to the number ("$5 million", "r$5 mil");
+    // the pipeline's currency step has already read the symbol.
+    const numMatch = /^(?:[a-z]{0,2}\$|[^\w\s(\-])?(\d+(?:\.\d+)?)$/.exec(tokens[i]);
     const mag = MAGNITUDE_ABBREVIATIONS[tokens[i + 1]] ?? tokens[i + 1];
     if (numMatch && magnitudeValues[mag]) {
-      const value = parseFloat(tokens[i]) * magnitudeValues[mag];
+      const value = parseFloat(numMatch[1]) * magnitudeValues[mag];
       // Capture any trailing words as part of the raw match (up to WINDOW_SIZE)
       const end = Math.min(tokens.length, i + WINDOW_SIZE);
       const raw = tokens.slice(i, end).join(" ");

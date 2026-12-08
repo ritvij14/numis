@@ -41,6 +41,7 @@ Each pattern parser has its own dedicated test file:
 | `lazyInit.test.ts` | Lazy initialization of currency maps |
 | `decimalMagnitude.test.ts` | Decimal multipliers (0.5m = 500k) |
 | `magnitudeAbbreviations.test.ts` | Magnitude abbreviations mil, mill, mln, mio, bil, bln |
+| `parseAllCoverage.test.ts` | Every README format found by `parseAll`, plus non-money text that must stay empty |
 | `property.test.ts` | Property-based tests using fast-check |
 
 ### Demo Application Tests

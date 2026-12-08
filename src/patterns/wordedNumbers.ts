@@ -86,6 +86,14 @@ const FRACTIONS: Record<string, number> = {
   thirds: 1 / 3,
 };
 
+/** Every single word that can be part of a worded number. */
+export const NUMBER_WORDS: string[] = [
+  ...Object.keys(BASIC_NUMBERS),
+  ...Object.keys(TENS),
+  ...Object.keys(SCALES),
+  ...Object.keys(FRACTIONS),
+];
+
 /**
  * Mapping of multiplier words for fractions (e.g., "two thirds", "three quarters")
  */

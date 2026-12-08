@@ -6,11 +6,11 @@
  */
 
 import { MoneyParseError } from "./errors.js";
-import { parseAbbreviation } from "./patterns/abbreviations.js";
-import { parseContextualPhrase } from "./patterns/contextualPhrases.js";
-import { matchNumericWordCombo } from "./patterns/numericWordCombos.js";
-import { parseRange, parseComparisonOperator, parseSingleValue } from "./patterns/ranges.js";
-import { parseSymbol } from "./patterns/symbols.js";
+import { parseMoney } from "./parseMoney.js";
+import { MINOR_UNIT_WORDS } from "./patterns/minorUnitsOnly.js";
+import { parseRange, parseSingleValue } from "./patterns/ranges.js";
+import { SLANG_WORDS } from "./patterns/slangTerms.js";
+import { NUMBER_WORDS } from "./patterns/wordedNumbers.js";
 
 export { RangeParseResult } from "./types.js";
 
@@ -48,8 +48,10 @@ export type PatternType =
   | "magnitudeRangeRightOnly"
   | "contextualRange"
   | "comparison"
+  | "wordRange"
   | "symbol"
   | "isoCode"
+  | "word"
   | "magnitude"
   | "contextual";
 
@@ -71,6 +73,74 @@ export interface MonetaryPattern {
     currency?: string;
     isRange?: boolean;
   } | null;
+}
+
+// ---------------------------------------------------------------------------
+// Building blocks for the span patterns below. A span pattern only decides
+// WHERE an amount is; parseMoney decides its value, so both functions agree.
+// ---------------------------------------------------------------------------
+
+/**
+ * Case-insensitive alternation that works without the `i` flag, so patterns
+ * using it can still require uppercase ISO codes ("50 EUR" but not "5 for").
+ */
+function anyCase(words: string[]): string {
+  return words
+    .map((w) => w.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`))
+    .join("|");
+}
+
+// Bounded so long digit/comma runs stay linear; real amounts are far shorter.
+const NUM = String.raw`(?:\d[\d,.']{0,40}\d|\d)`;
+const SYMBOL = String.raw`(?:[A-Z]{1,2}\$|[$€£¥₹₽₩₺₣₱₦₴₸₫₪])`;
+const ISO = String.raw`[A-Z]{3}\b`;
+const MAG_LETTERS = ["k", "m", "b"];
+const MAG_WORDS = ["thousand", "million", "billion", "trillion", "mn", "bn", "mill", "mil", "mln", "mio", "bil", "bln"];
+const CURRENCY_WORDS = ["dollars?", "euros?", "pounds?", "pesos?", "rupees?", "francs?", "dirhams?", "yen", "yuan"];
+const UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS];
+// "grand" alone is too often an adjective ("grand total"), so it needs a quantity.
+const BARE_SLANG_WORDS = SLANG_WORDS.filter((w) => !w.startsWith("grand"));
+const CENTS_WORDS = ["ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+const RANGE_SEPARATOR = String.raw`(?:-|–|—|to|through)`;
+
+// Case-sensitive pieces (no `i` flag): optional magnitude and a trailing unit.
+const MAG_CS = String.raw`(?:\s*(?:${anyCase(MAG_WORDS)})\b|(?:${anyCase(MAG_LETTERS)})\b)`;
+const MAG_OPT_CS = `${MAG_CS}?`;
+// A trailing symbol only counts when it does not start the next amount ("5m $10").
+const TRAILING_UNIT_CS = String.raw`(?:${SYMBOL}(?!\s*\d)|${ISO}|(?:${anyCase(UNIT_WORDS)})\b)`;
+
+// Word-amount pieces (used with the `i` flag).
+// `(?!-)` skips compound adjectives like "ten-year" and "half-time".
+const WORD = String.raw`(?:${NUMBER_WORDS.join("|")})(?:-(?:${NUMBER_WORDS.join("|")}))?\b(?!-)`;
+const TOKEN = String.raw`(?:${NUM}(?:${[...MAG_WORDS, ...MAG_LETTERS].join("|")})?\b|${WORD}|(?:${MAG_WORDS.join("|")})\b)`;
+const JOINED = String.raw`(?:\s+(?:of\s+)?(?:an?\s+)?${TOKEN}|\s+and\s+${WORD}){0,8}`;
+const QUANTITY = String.raw`(?:an?\s+)?${TOKEN}${JOINED}`;
+const WORD_QUANTITY = String.raw`(?:an?\s+)?${WORD}${JOINED}`;
+const UNIT = String.raw`(?:${UNIT_WORDS.join("|")})\b`;
+const AMOUNT_WITH_UNIT = String.raw`(?:${QUANTITY}\s+(?:an?\s+)?|an?\s+)${UNIT}(?:\s+(?:and\s+)?${QUANTITY}\s+(?:${MINOR_UNIT_WORDS.join("|")})\b|\s+(?:${CENTS_WORDS.join("|")})\b(?!\s+(?:${UNIT}|${WORD})))?`;
+
+/**
+ * Parses a matched span with parseMoney. Returns null when parseMoney finds
+ * no value, or when `requireCurrency` is set and it finds no currency.
+ */
+function parseSpan(
+  text: string,
+  requireCurrency = false
+): ReturnType<MonetaryPattern["parser"]> {
+  const result = parseMoney(text);
+  const currency = result.currency || undefined;
+  if (requireCurrency && !currency) return null;
+  if (result.isRange) {
+    if (result.min == null && result.max == null) return null;
+    return {
+      min: result.min ?? undefined,
+      max: result.max ?? undefined,
+      currency,
+      isRange: true,
+    };
+  }
+  if (result.amount === undefined) return null;
+  return { amount: result.amount, currency };
 }
 
 /**
@@ -185,22 +255,29 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
   },
 
   // 4. Comparison operators: "< 30k", "> 2 million", "< 1,000 USD"
-  // These are treated as bounded ranges where one side is null
+  // These are treated as bounded ranges where one side is null.
+  // A magnitude or currency is required, so "x > 5" and "<b>5" are not money.
   {
     type: "comparison",
-    regex: /(<|>)(\s*)(\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?:\s*(?:k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln|usd|eur|gbp|chf|inr|cny|jpy|krw|dollars?|euros?|pounds?))?/gi,
+    regex: new RegExp(
+      String.raw`[<>]\s*${NUM}(?:${MAG_CS}(?:\s*${TRAILING_UNIT_CS})?|\s*${TRAILING_UNIT_CS})`,
+      "g"
+    ),
+    isRange: true,
+    parser: (match: string) => parseSpan(match),
+  },
+
+  // 4b. Ranges with a unit or written in words: "10 to 20 dollars", "ten to twenty bucks"
+  {
+    type: "wordRange",
+    regex: new RegExp(
+      String.raw`\b(?:${QUANTITY}\s*${RANGE_SEPARATOR}\s*${QUANTITY}\s+${UNIT}|${WORD_QUANTITY}\s*${RANGE_SEPARATOR}\s*${WORD_QUANTITY})`,
+      "gi"
+    ),
     isRange: true,
     parser: (match: string) => {
-      const result = parseComparisonOperator(match);
-      if (result) {
-        return {
-          min: result.min ?? undefined,
-          max: result.max ?? undefined,
-          currency: result.currency ?? undefined,
-          isRange: true,
-        };
-      }
-      return null;
+      const result = parseSpan(match);
+      return result?.isRange ? result : null;
     },
   },
 
@@ -208,74 +285,64 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
   // SINGLE VALUE PATTERNS
   // ============================================
 
-  // 5. Currency symbols: "$100", "€50", "£25"
+  // 5. Currency symbols: "$100", "€1.234,56", "R$150", "$5m", "$5 million"
   {
     type: "symbol",
-    regex: /([$€£¥₹₽₩₺₣₱₦₴₸₫₪])\s*(\d+(?:,\d{3})*(?:\.\d+)?|\d+)/g,
+    regex: new RegExp(String.raw`${SYMBOL}\s*${NUM}${MAG_OPT_CS}`, "g"),
     isRange: false,
-    parser: (match: string) => {
-      const result = parseSymbol(match);
-      if (result) {
-        return {
-          amount: result.amount,
-          currency: result.currencyCode,
-        };
-      }
-      return null;
-    },
+    parser: (match: string) => parseSpan(match),
   },
 
-  // 6. ISO currency codes: "USD 100", "EUR 50"
+  // 6. ISO currency codes: "USD 100", "EUR 50", "USD 5 million"
   {
     type: "isoCode",
-    regex: /\b([A-Z]{3})\s+(\d+(?:,\d{3})*(?:\.\d+)?|\d+)\b/g,
+    regex: new RegExp(String.raw`\b${ISO}\s+${NUM}${MAG_OPT_CS}`, "g"),
     isRange: false,
-    parser: (match: string) => {
-      const result = parseAbbreviation(match);
-      if (result) {
-        return {
-          amount: result.amount,
-          currency: result.currencyCode,
-        };
-      }
-      return null;
-    },
+    parser: (match: string) => parseSpan(match, true),
   },
 
-  // 7. Magnitude suffixes: "10k", "5M", "2bn"
+  // 7. Amounts with a currency word, slang or written in words:
+  //    "a dollar and 23 cents", "30 bucks", "a tenner", "half a million"
+  //    Never starts right after a number, so "5 hundred" is not read as 100.
+  {
+    type: "word",
+    regex: new RegExp(
+      String.raw`\b(?<!\d\s*)(?:${AMOUNT_WITH_UNIT}|(?:${BARE_SLANG_WORDS.join("|")})\b|${WORD_QUANTITY})`,
+      "gi"
+    ),
+    isRange: false,
+    parser: (match: string) => parseSpan(match),
+  },
+
+  // 8. Magnitude suffixes: "10k", "5M", "2bn", "2.5 billion", "500k EUR"
   {
     type: "magnitude",
-    regex: /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/gi,
+    regex: new RegExp(
+      String.raw`\b${NUM}(?:\s*(?:${anyCase(MAG_WORDS)})|(?:${anyCase(MAG_LETTERS)}))\b(?:\s*${TRAILING_UNIT_CS})?`,
+      "g"
+    ),
     isRange: false,
-    parser: (match: string) => {
-      const result = matchNumericWordCombo(match);
-      if (result) {
-        return {
-          amount: result.value,
-        };
-      }
-      return null;
-    },
+    parser: (match: string) => parseSpan(match),
   },
 
-  // 8. Contextual phrases: "100 dollars", "50 euros", "25 pounds"
+  // 9. Number followed by a currency: "50 EUR", "100 €", "1'234.56 CHF"
   {
     type: "contextual",
-    regex:
-      /\b(\d+(?:,\d{3})*(?:\.\d+)?|\d+)\s*(dollars?|euros?|pounds?|cents?|bucks?|quid)\b/gi,
+    regex: new RegExp(String.raw`\b${NUM}\s*${TRAILING_UNIT_CS}`, "g"),
     isRange: false,
-    parser: (match: string) => {
-      const result = parseContextualPhrase(match);
-      if (result) {
-        return {
-          amount: result.value,
-          currency: result.currency,
-        };
-      }
-      return null;
-    },
+    parser: (match: string) => parseSpan(match, true),
   },
 ];
+
+// These range types are found by findRangeMatches() and the contextual range
+// pass in parseAll(); the main loop only runs the other patterns.
+const RANGE_TYPES_FOUND_SEPARATELY = new Set<PatternType>([
+  "symbolRange",
+  "isoCodeRange",
+  "magnitudeRange",
+  "magnitudeRangeRightOnly",
+  "contextualRange",
+]);
 
 /**
  * Parses all monetary expressions in the given text.
@@ -302,9 +369,10 @@ export function parseAll(input: string): MonetaryExpression[] {
   const processedRanges: { start: number; end: number }[] = [];
 
   // First, handle contextual phrase ranges: "between X and Y", "from X to Y"
-  // Use a generous capture and let parseSingleValue extract the actual value+currency
+  // Use a generous capture and let parseMoney extract the actual value+currency
   const contextualRangeRegex =
     /\b(?:between|from|range\s+of)\s+(.{1,40}?)\s+(?:and|to|through)\s+(.{1,40}?)(?=\s|$|,|\.|;)/gi;
+  const trailingMagnitudeRegex = new RegExp(String.raw`^\s*(?:${MAG_WORDS.join("|")})\b`, "i");
   let match: RegExpExecArray | null;
 
   while ((match = contextualRangeRegex.exec(input)) !== null) {
@@ -312,8 +380,25 @@ export function parseAll(input: string): MonetaryExpression[] {
     const startIndex = match.index;
     let endIndex = startIndex + rangeText.length;
 
-    const leftParsed = parseSingleValue(match[1].trim());
-    const rightParsed = parseSingleValue(match[2].trim());
+    // The lazy right side stops at the first space, so pull in "million" in "$2 million"
+    const magnitudeMatch = input.slice(endIndex).match(trailingMagnitudeRegex);
+    if (magnitudeMatch) {
+      rangeText += magnitudeMatch[0];
+      endIndex += magnitudeMatch[0].length;
+    }
+
+    const leftResult = parseSpan(match[1].trim());
+    const rightResult = parseSpan(
+      match[2].trim() + (magnitudeMatch ? magnitudeMatch[0] : "")
+    );
+    const leftParsed =
+      leftResult?.amount !== undefined
+        ? { value: leftResult.amount, currency: leftResult.currency }
+        : null;
+    const rightParsed =
+      rightResult?.amount !== undefined
+        ? { value: rightResult.amount, currency: rightResult.currency }
+        : null;
 
     if (leftParsed && rightParsed) {
       // Extend the match to include trailing currency words (e.g., "200 dollars")
@@ -416,7 +501,7 @@ export function parseAll(input: string): MonetaryExpression[] {
 
   // Standard single value expressions (positive)
   for (const pattern of MONETARY_PATTERNS) {
-    if (pattern.isRange) continue; // Already handled above
+    if (RANGE_TYPES_FOUND_SEPARATELY.has(pattern.type)) continue;
 
     const regex = new RegExp(pattern.regex.source, pattern.regex.flags);
     let match: RegExpExecArray | null;
@@ -431,7 +516,19 @@ export function parseAll(input: string): MonetaryExpression[] {
       }
 
       const parsed = pattern.parser(match[0]);
-      if (parsed && parsed.amount !== undefined) {
+      if (parsed?.isRange) {
+        results.push({
+          type: "range",
+          raw: match[0],
+          startIndex,
+          endIndex,
+          min: parsed.min,
+          max: parsed.max,
+          currency: parsed.currency,
+          isRange: true,
+        });
+        processedRanges.push({ start: startIndex, end: endIndex });
+      } else if (parsed && parsed.amount !== undefined) {
         results.push({
           type: "single",
           raw: match[0],

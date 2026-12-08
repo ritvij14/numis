@@ -111,6 +111,23 @@ The remaining 2 were in `serialize-javascript` (CVE-2024-43796, CVE-2024-46981),
 
 ---
 
+## Decision: parseAll finds amounts, parseMoney values them
+
+**Status:** Adopted (2026-12-06)
+
+**Context:**
+`parseAll` had its own per-format parsers, separate from `parseMoney`'s. It missed or misread formats the README promises (`€1.234,56` → 1.234, `$5m` → 5, `R$150` → USD, word amounts) and threw on `30 bucks`.
+
+**Decision:**
+In `src/parseAll.ts`, the comparison, word-range and single-value patterns only decide where an amount is. The value of each matched span comes from `parseMoney()` (`parseSpan()`). Word amounts follow `parseMoney` too: bare number words count ("one hour" → 1), by user choice.
+
+**Consequences:**
+- A format fixed in `parseMoney` is fixed in `parseAll` for free, and the two cannot disagree on a value.
+- `parseAll` also inherits `parseMoney` bugs inside a span; keep spans tight (no surrounding words) so whole-sentence bugs like "for" → `XXX` stay out.
+- The older range strategies (`findRangeMatches`, the `between/from` pass) still use `parseRange`/`parseSingleValue`.
+
+---
+
 ## How to run security scans locally
 
 ```bash

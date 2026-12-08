@@ -15,6 +15,7 @@
 ├── .changeset
 │   ├── config.json
 │   ├── magnitude-abbreviations.md
+│   ├── parse-all-coverage.md
 │   └── README.md
 ├── .claude
 │   ├── skills -> ../.agents/skills
@@ -91,6 +92,7 @@
 │   ├── magnitudeAbbreviations.test.ts
 │   ├── parseAll.audit.test.ts
 │   ├── parseAll.test.ts
+│   ├── parseAllCoverage.test.ts
 │   ├── parseAllRange.test.ts
 │   ├── parseMoney.test.ts
 │   ├── parseMoneyRange.test.ts
