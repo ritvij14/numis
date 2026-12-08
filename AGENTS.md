@@ -348,6 +348,8 @@ parseMoney("$50", { defaultCurrency: "EUR" });
 - `"from $50 to $100"`
 - `"range of $50 - $100"`
 - `"between 1 and 2 million euros"` — a magnitude or currency after the second amount applies to both
+- `"between 100 and 200 AUD"` — any currency word, slang, minor unit, uppercase ISO code or symbol counts
+- `"5 to 10 cents"` — 0.05–0.10 USD; `matchRange(input, defaultCurrency?)` uses the default for minor units
 
 In `parseMoney`, `between X and Y` is a range only when the phrase has a currency or magnitude (`"between 2 and 5 days, fee $40"` gives $40).
 

@@ -94,7 +94,7 @@ parseAll("Price is $100-$200 or $500");
 `-$100`, `($50)`, `-€25.99`
 
 ### Ranges
-`$500 - $1000`, `€50 to €100`, `between $100 and $200`, `10k to 20k`
+`$500 - $1000`, `€50 to €100`, `between $100 and $200`, `10k to 20k`, `between 100 and 200 AUD`, `5 to 10 cents`
 
 ### Comparison Bounds
 `< 30k` (max: 30000), `> 2 Million USD` (min: 2000000)

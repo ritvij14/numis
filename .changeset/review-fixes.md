@@ -9,4 +9,8 @@
 - `"$10000000000 million"` and `"9999999999 million dollars"` throw `ValueOverflowError` (they gave 1e16 and 1,000,000).
 - `parseAll(text, { defaultCurrency })` resolves `$` and cents the same way as `parseMoney` (`"$50"` with CAD is CAD). `MonetaryPattern.parser` receives the options as an optional second argument.
 - `parseAll("latency > 5 FPS")` returns nothing; comparisons need a magnitude or a real currency.
-- `parseAll("50 EUR 20 USD")` returns 50 EUR and 20 USD (it returned only "EUR 20").
+- `parseAll("50 EUR 20 USD")` returns 50 EUR and 20 USD (it returned only "EUR 20"), and `"1 EUR 2 EUR 3 EUR"` returns all three. A code before a number still belongs to it: `"Invoice 2025 USD 1,200"` is USD 1,200.
+- `"between 100 and 200 AUD"` is an AUD range in both functions (any currency code, symbol or word after the second amount now counts). `"5 to 10 cents"` and `"between 5 and 10 cents"` give 0.05–0.10 USD (they gave 5–10). `matchRange` takes an optional `defaultCurrency` for minor units.
+- `"10000000000 mil to 20000000000 mil"` throws `ValueOverflowError` in `parseAll` too.
+- `parseAll("-€1.234,56")` gives -1234.56 (it gave -1234).
+- `parseAll("1 2 dollars")` reports `"2 dollars"` at index 2, not the whole text.
