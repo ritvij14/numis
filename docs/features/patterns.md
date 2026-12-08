@@ -283,9 +283,10 @@ The first five range types are found by `findRangeMatches()` and the `between/fr
 - `parseMoney` treats `between X and Y` as a range only when that phrase has a currency or magnitude, so `between 2 and 5 days, fee $40` gives $40.
 - Each pattern's `parser(match, options)` receives the `parseAll` options and passes them to `parseMoney`, so ambiguous symbols resolve the same way (`$50` with `defaultCurrency: "CAD"` is CAD).
 - A sign right before a match (`-50 €`, `minus 50€`) is included in it.
-- An ISO code between two numbers belongs to the number after it (`Invoice 2025 USD 1,200` = USD 1,200), unless that number has its own code after it (`50 EUR 20 USD`, `1 EUR 2 EUR 3 EUR`).
-- The second side of a phrase range may start only with an ISO code or symbol (`between USD 5 and USD 10`), so `from 2019 to the 2023 season` is not a range.
-- The currency after a phrase range can be any currency word, slang, minor unit, valid uppercase ISO code or symbol (`between 100 and 200 AUD`). `grand` is left out because it multiplies.
+- An ISO code between two numbers belongs to the number after it (`Invoice 2025 USD 1,200` = USD 1,200), unless that number has its own real ISO code after it (`50 EUR 20 USD`, `1 EUR 2 EUR 3 EUR`). Capitalised words such as `VAT` or `PER` do not count (`ISO_CODE` in `ranges.ts` lists every ISO 4217 code).
+- The second side of a phrase range may start only with a real ISO code or symbol (`between USD 5 and USD 10`), so `from 2019 to the 2023 season` is not a range and `between five and ten dollars` is 5–10 USD. The phrase regex has no `i` flag; its keywords use `anyCase()`.
+- The currency after a phrase range can be any currency word, slang, minor unit, ISO 4217 code or symbol (`between 100 and 200 PKR`). `grand`, `fiver` and `tenner` are left out because they multiply.
+- In `parseAll`, a `-`, `−`, `–`, `—`, `minus`, `negative`, or brackets around the amount make it negative (`(€1.234,56)` = -1234.56).
 - `matchRange(input, defaultCurrency?)` reads minor-unit ranges (`5 to 10 cents` = 0.05–0.10 USD, or the default currency).
 - Number words and magnitudes join into one amount, bare digits do not (`1 2 dollars` is `2 dollars`).
 - `parseAll` checks every result for overflow with the same `assertSafeValues()` as `parseMoney`.
