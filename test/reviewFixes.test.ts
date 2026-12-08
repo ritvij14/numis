@@ -76,7 +76,7 @@ describe("overflow with magnitude words", () => {
   );
 });
 
-describe.skip("parseAll passes options to each amount like parseMoney", () => {
+describe("parseAll passes options to each amount like parseMoney", () => {
   test.each([
     ["$50", "CAD"],
     ["75 cents", "EUR"],

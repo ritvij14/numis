@@ -74,12 +74,13 @@ export interface MonetaryPattern {
   /** Whether this is a range pattern (must come before single-value patterns) */
   isRange: boolean;
   /** Function to parse the matched text */
-  parser: (match: string) => {
+  parser: (match: string, options?: ParseOptions) => {
     amount?: number;
     min?: number;
     max?: number;
     currency?: string;
     isRange?: boolean;
+    currencyWasDefault?: boolean;
   } | null;
 }
 
@@ -131,15 +132,17 @@ const AMOUNT_WITH_UNIT = String.raw`(?:${QUANTITY}\s+(?:an?\s+)?|an?\s+)${UNIT}(
 
 /**
  * Parses a matched span with parseMoney. Returns null when parseMoney finds
- * no value, or when `requireCurrency` is set and it finds no currency.
+ * no value, or when `requireCurrency` is set and the text has no currency.
  */
 function parseSpan(
   text: string,
+  options?: ParseOptions,
   requireCurrency = false
 ): ReturnType<MonetaryPattern["parser"]> {
-  const result = parseMoney(text);
+  const result = parseMoney(text, options);
   const currency = result.currency || undefined;
-  if (requireCurrency && !currency) return null;
+  const currencyWasDefault = result.currencyWasDefault;
+  if (requireCurrency && (!currency || currencyWasDefault)) return null;
   if (result.isRange) {
     if (result.min == null && result.max == null) return null;
     return {
@@ -147,10 +150,11 @@ function parseSpan(
       max: result.max ?? undefined,
       currency,
       isRange: true,
+      currencyWasDefault,
     };
   }
   if (result.amount === undefined) return null;
-  return { amount: result.amount, currency };
+  return { amount: result.amount, currency, currencyWasDefault };
 }
 
 /**
@@ -274,7 +278,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
       "g"
     ),
     isRange: true,
-    parser: (match: string) => parseSpan(match),
+    parser: (match, options) => parseSpan(match, options),
   },
 
   // 4b. Ranges with a unit or written in words: "10 to 20 dollars", "ten to twenty bucks"
@@ -285,8 +289,8 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
       "gi"
     ),
     isRange: true,
-    parser: (match: string) => {
-      const result = parseSpan(match);
+    parser: (match, options) => {
+      const result = parseSpan(match, options);
       return result?.isRange ? result : null;
     },
   },
@@ -303,7 +307,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
       "g"
     ),
     isRange: false,
-    parser: (match: string) => parseSpan(match),
+    parser: (match, options) => parseSpan(match, options),
   },
 
   // 6. ISO currency codes: "USD 100", "EUR 50", "USD 5 million"
@@ -311,7 +315,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
     type: "isoCode",
     regex: new RegExp(String.raw`\b${ISO}\s+${NUM}${MAG_OPT_CS}`, "g"),
     isRange: false,
-    parser: (match: string) => parseSpan(match, true),
+    parser: (match, options) => parseSpan(match, options, true),
   },
 
   // 7. Amounts with a currency word, slang or written in words:
@@ -324,7 +328,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
       "gi"
     ),
     isRange: false,
-    parser: (match: string) => parseSpan(match),
+    parser: (match, options) => parseSpan(match, options),
   },
 
   // 8. Magnitude suffixes: "10k", "5M", "2bn", "2.5 billion", "500k EUR"
@@ -335,7 +339,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
       "g"
     ),
     isRange: false,
-    parser: (match: string) => parseSpan(match),
+    parser: (match, options) => parseSpan(match, options),
   },
 
   // 9. Number followed by a currency: "50 EUR", "100 €", "1'234.56 CHF"
@@ -343,7 +347,7 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
     type: "contextual",
     regex: new RegExp(String.raw`\b${NUM}\s*${TRAILING_UNIT_CS}`, "g"),
     isRange: false,
-    parser: (match: string) => parseSpan(match, true),
+    parser: (match, options) => parseSpan(match, options, true),
   },
 ];
 
@@ -387,19 +391,21 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
 
   // First, handle contextual phrase ranges: "between X and Y", "from X to Y"
   for (const range of findContextualRanges(input)) {
-    const left = parseSpan(range.left);
-    const right = parseSpan(range.right);
+    const left = parseSpan(range.left, options);
+    const right = parseSpan(range.right, options);
     if (left?.amount === undefined || right?.amount === undefined) continue;
 
     // Read as "X - Y" so a magnitude or currency after Y also applies to X,
     // exactly as parseMoney does ("between 1 and 2 million euros")
-    const whole = parseSpan(`${range.left} - ${range.right}`);
-    const [min, max, currency] = whole?.isRange
-      ? [whole.min, whole.max, whole.currency]
+    const whole = parseSpan(`${range.left} - ${range.right}`, options);
+    const detected = [left, right].find((side) => side.currency && !side.currencyWasDefault);
+    const [min, max, currency, currencyWasDefault] = whole?.isRange
+      ? [whole.min, whole.max, whole.currency, whole.currencyWasDefault]
       : [
           Math.min(left.amount, right.amount),
           Math.max(left.amount, right.amount),
-          left.currency ?? right.currency,
+          detected?.currency,
+          undefined,
         ];
 
     results.push({
@@ -411,6 +417,7 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
       max,
       currency,
       isRange: true,
+      ...(currencyWasDefault && { currencyWasDefault }),
     });
     processedRanges.push({ start: range.start, end: range.end });
   }
@@ -511,7 +518,7 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
       }
       const raw = input.slice(startIndex, endIndex);
 
-      const parsed = pattern.parser(raw);
+      const parsed = pattern.parser(raw, options);
       if (parsed?.isRange) {
         results.push({
           type: "range",
@@ -522,6 +529,7 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
           max: parsed.max,
           currency: parsed.currency,
           isRange: true,
+          ...(parsed.currencyWasDefault && { currencyWasDefault: true }),
         });
         processedRanges.push({ start: startIndex, end: endIndex });
       } else if (parsed && parsed.amount !== undefined) {
@@ -533,6 +541,7 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
           amount: parsed.amount,
           currency: parsed.currency,
           isRange: false,
+          ...(parsed.currencyWasDefault && { currencyWasDefault: true }),
         });
 
         // Mark this position as processed
@@ -541,6 +550,7 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
     }
   }
 
+  // Ranges from findRangeMatches and the negative pass do not go through parseMoney
   if (options?.defaultCurrency) {
     for (const result of results) {
       if (!result.currency) {
