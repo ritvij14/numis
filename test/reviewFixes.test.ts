@@ -125,7 +125,7 @@ describe("older bugs", () => {
     ]);
   });
 
-  test.skip.each([
+  test.each([
     ["I paid 50 EUR 20 USD", [["50 EUR", 50, "EUR"], ["20 USD", 20, "USD"]]],
     ["USD 50 EUR 20", [["USD 50", 50, "USD"], ["EUR 20", 20, "EUR"]]],
     ["USD 50 and EUR 20", [["USD 50", 50, "USD"], ["EUR 20", 20, "EUR"]]],

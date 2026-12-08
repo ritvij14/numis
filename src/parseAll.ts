@@ -313,9 +313,14 @@ export const MONETARY_PATTERNS: MonetaryPattern[] = [
   },
 
   // 6. ISO currency codes: "USD 100", "EUR 50", "USD 5 million"
+  //    In "50 EUR 20 USD" the code belongs to the number before it, unless
+  //    that number has its own code ("USD 50 EUR 20").
   {
     type: "isoCode",
-    regex: new RegExp(String.raw`\b${ISO}\s+${NUM}${MAG_OPT_CS}`, "g"),
+    regex: new RegExp(
+      String.raw`\b(?=${ISO})(?<!(?<![\d,.'])(?<!\b${ISO}\s+)${NUM}\s+)${ISO}\s+${NUM}${MAG_OPT_CS}`,
+      "g"
+    ),
     isRange: false,
     parser: (match, options) => parseSpan(match, options, true),
   },
