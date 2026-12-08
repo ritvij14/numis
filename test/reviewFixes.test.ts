@@ -56,7 +56,7 @@ describe("euro thousands rule skips amounts below 1", () => {
   });
 });
 
-describe.skip("parseAll keeps the minus sign before a trailing symbol", () => {
+describe("parseAll keeps the minus sign before a trailing symbol", () => {
   test.each([
     ["-50 €", -50, "EUR"],
     ["-1.234,56 €", -1234.56, "EUR"],

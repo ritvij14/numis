@@ -109,6 +109,7 @@ const UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS];
 const BARE_SLANG_WORDS = SLANG_WORDS.filter((w) => !w.startsWith("grand"));
 const CENTS_WORDS = ["ten", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const RANGE_SEPARATOR = String.raw`(?:-|–|—|to|through)`;
+const SIGN_BEFORE_AMOUNT = /(?:^|\s)([-−]|(?:minus|negative)\s+)$/i;
 
 // Case-sensitive pieces (no `i` flag): optional magnitude and a trailing unit.
 const MAG_CS = String.raw`(?:\s*(?:${anyCase(MAG_WORDS)})\b|(?:${anyCase(MAG_LETTERS)})\b)`;
@@ -495,7 +496,7 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
     let match: RegExpExecArray | null;
 
     while ((match = regex.exec(input)) !== null) {
-      const startIndex = match.index;
+      let startIndex = match.index;
       const endIndex = startIndex + match[0].length;
 
       // Skip if this position overlaps with a range we already found
@@ -503,11 +504,18 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
         continue;
       }
 
-      const parsed = pattern.parser(match[0]);
+      // A sign right before the amount ("-50 €", "minus 50€") belongs to it
+      const sign = input.slice(0, startIndex).match(SIGN_BEFORE_AMOUNT);
+      if (sign && !isOverlapping(startIndex - sign[1].length, startIndex, processedRanges)) {
+        startIndex -= sign[1].length;
+      }
+      const raw = input.slice(startIndex, endIndex);
+
+      const parsed = pattern.parser(raw);
       if (parsed?.isRange) {
         results.push({
           type: "range",
-          raw: match[0],
+          raw,
           startIndex,
           endIndex,
           min: parsed.min,
@@ -519,7 +527,7 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
       } else if (parsed && parsed.amount !== undefined) {
         results.push({
           type: "single",
-          raw: match[0],
+          raw,
           startIndex,
           endIndex,
           amount: parsed.amount,
