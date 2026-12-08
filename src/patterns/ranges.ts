@@ -268,8 +268,10 @@ export function validateRange(min: number | null, max: number | null): void {
 
 const STARTS_WITH_SYMBOL = new RegExp(String.raw`^${CURRENCY_SYMBOL}`);
 
-const NUMBER_WITH_MULTIPLIER =
-  /\b\d+(?:\.\d+)?\s*(?:k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln|grands?|fivers?|tenners?)\b/i;
+const NUMBER_WITH_MULTIPLIER = new RegExp(
+  String.raw`\b\d+(?:\.\d+)?\s*(?:k|m|b|${MAGNITUDE_WORDS.join("|")}|grands?|fivers?|tenners?)\b`,
+  "i"
+);
 
 /**
  * A multiplier after the second number also applies to the first
@@ -278,6 +280,7 @@ const NUMBER_WITH_MULTIPLIER =
  */
 function spreadMultiplier(parts: string[], min: number, max: number): number {
   if (NUMBER_WITH_MULTIPLIER.test(parts[0]) || !NUMBER_WITH_MULTIPLIER.test(parts[1])) return min;
+  // A second amount with its own symbol is complete: "$100 to $500k" stays 100
   const secondNumber = parts[1].match(/^\d+(?:\.\d+)?/);
   if (!secondNumber) return min;
   const multiplier = max / parseFloat(secondNumber[0]);
