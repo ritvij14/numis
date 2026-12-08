@@ -168,7 +168,7 @@ import { matchFractionalWordedNumber, matchWordedNumber } from "./patterns/worde
 import { matchRegionalFormat } from "./patterns/regionalFormats.js";
 import { detectNegative } from "./patterns/negativeNumbers.js";
 import { matchMinorUnitOnly } from "./patterns/minorUnitsOnly.js";
-import { matchComparisonOperator, matchRange, rangeSeparatorRegex } from "./patterns/ranges.js";
+import { findContextualRanges, MAGNITUDE_WORDS, matchComparisonOperator, matchRange, rangeSeparatorRegex } from "./patterns/ranges.js";
 import { CURRENCY_SYMBOL_MAP } from "./patterns/symbols.js";
 
 // ---------------------------------------------------------------------------
@@ -256,15 +256,34 @@ const comparisonDetectionStep: PipelineStep = (input, ctx) => {
 const rangeDetectionStep: PipelineStep = (input, ctx) => {
   const out = clone(ctx);
 
-  // "between X and Y" is a range; "and" is not a range separator anywhere else
-  const rangeInput = input.replace(/\bbetween\s+(.+?)\s+and\s+/i, "$1 - ");
+  // "and" is a range separator only in "between X and Y", and only when that
+  // phrase is about money, so "between 2 and 5 days, fee $40" stays $40.
+  const between = findContextualRanges(input).find((r) =>
+    /^between\b/i.test(input.slice(r.start))
+  );
+  if (between) {
+    const betweenResult = matchRange(`${between.left} - ${between.right}`);
+    const hasMagnitude = new RegExp(
+      String.raw`\d\s*(?:[kmb]|${MAGNITUDE_WORDS.join("|")})\b`,
+      "i"
+    ).test(`${between.left} ${between.right}`);
+    if (betweenResult && (betweenResult.currency || hasMagnitude)) {
+      out.isRange = true;
+      out.min = betweenResult.min ?? undefined;
+      out.max = betweenResult.max ?? undefined;
+      if (betweenResult.currency) {
+        out.currency = betweenResult.currency;
+      }
+      return out;
+    }
+  }
 
   // Quick check: if no range separator, skip loading the module
-  if (!rangeSeparatorRegex.test(rangeInput)) {
+  if (!rangeSeparatorRegex.test(input)) {
     return out;
   }
 
-  const result = matchRange(rangeInput);
+  const result = matchRange(input);
 
   if (result) {
     out.isRange = true;

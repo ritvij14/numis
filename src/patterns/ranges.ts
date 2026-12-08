@@ -47,6 +47,46 @@ export interface SingleValueParseResult {
  */
 export const rangeSeparatorRegex: RegExp = /(?:-|–|—|to|through)/i;
 
+/** Magnitude words that can follow a number ("5 million", "2 bln"). */
+export const MAGNITUDE_WORDS = ["thousand", "million", "billion", "trillion", "mn", "bn", "mill", "mil", "mln", "mio", "bil", "bln"];
+
+/** A phrase range such as "between $100 and $200" or "from 5 to 10 dollars". */
+export interface ContextualRangeMatch {
+  start: number;
+  end: number;
+  left: string;
+  /** The second amount plus any magnitude and currency word after it */
+  right: string;
+}
+
+// Each side starts with a non-space and is at most 40 characters, so inputs
+// like "between" followed by thousands of spaces cannot backtrack badly.
+// The second side may start with a short prefix such as "USD " or "R$ ".
+const CONTEXTUAL_RANGE_SOURCE = String.raw`\b(?:between|from|range\s+of)\s+(\S.{0,39}?)\s+(?:and|to|through)\s+((?:[^\s\d]{1,3}\s+)?\S.{0,39}?)(?=\s|$|,(?!\d)|\.(?!\d)|;)`;
+const TRAILING_MAGNITUDE = new RegExp(String.raw`^\s+(?:${MAGNITUDE_WORDS.join("|")})\b`, "i");
+const TRAILING_CURRENCY_WORD =
+  /^\s+(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw)\b/i;
+
+/** Finds every "between X and Y", "from X to Y" and "range of X to Y" phrase. */
+export function findContextualRanges(input: string): ContextualRangeMatch[] {
+  const found: ContextualRangeMatch[] = [];
+  const regex = new RegExp(CONTEXTUAL_RANGE_SOURCE, "gi");
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(input)) !== null) {
+    let end = match.index + match[0].length;
+    let right = match[2];
+    for (const tail of [TRAILING_MAGNITUDE, TRAILING_CURRENCY_WORD]) {
+      const tailMatch = input.slice(end).match(tail);
+      if (tailMatch) {
+        right += tailMatch[0];
+        end += tailMatch[0].length;
+      }
+    }
+    found.push({ start: match.index, end, left: match[1], right });
+  }
+  return found;
+}
+
 /**
  * Regular expression matching comparison operators (< or >) with optional whitespace.
  * Matches: < 30, > 1000, <30k, > 2 million

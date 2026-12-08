@@ -8,7 +8,12 @@
 import { MoneyParseError } from "./errors.js";
 import { assertValidDefaultCurrency, parseMoney } from "./parseMoney.js";
 import { MINOR_UNIT_WORDS } from "./patterns/minorUnitsOnly.js";
-import { parseRange, parseSingleValue } from "./patterns/ranges.js";
+import {
+  findContextualRanges,
+  MAGNITUDE_WORDS as MAG_WORDS,
+  parseRange,
+  parseSingleValue,
+} from "./patterns/ranges.js";
 import { SLANG_WORDS } from "./patterns/slangTerms.js";
 import { NUMBER_WORDS } from "./patterns/wordedNumbers.js";
 import type { ParseOptions } from "./types.js";
@@ -98,7 +103,6 @@ const NUM = String.raw`(?:\d[\d,.']{0,40}\d|\d)`;
 const SYMBOL = String.raw`(?:[A-Z]{1,2}\$|[$€£¥₹₽₩₺₣₱₦₴₸₫₪])`;
 const ISO = String.raw`[A-Z]{3}\b`;
 const MAG_LETTERS = ["k", "m", "b"];
-const MAG_WORDS = ["thousand", "million", "billion", "trillion", "mn", "bn", "mill", "mil", "mln", "mio", "bil", "bln"];
 const CURRENCY_WORDS = ["dollars?", "euros?", "pounds?", "pesos?", "rupees?", "francs?", "dirhams?", "yen", "yuan"];
 const UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WORDS];
 // "grand" alone is too often an adjective ("grand total"), so it needs a quantity.
@@ -381,61 +385,33 @@ export function parseAll(input: string, options?: ParseOptions): MonetaryExpress
   const processedRanges: { start: number; end: number }[] = [];
 
   // First, handle contextual phrase ranges: "between X and Y", "from X to Y"
-  // Use a generous capture and let parseMoney extract the actual value+currency
-  const contextualRangeRegex =
-    /\b(?:between|from|range\s+of)\s+(.{1,40}?)\s+(?:and|to|through)\s+(.{1,40}?)(?=\s|$|,(?!\d)|\.(?!\d)|;)/gi;
-  const trailingMagnitudeRegex = new RegExp(String.raw`^\s*(?:${MAG_WORDS.join("|")})\b`, "i");
-  let match: RegExpExecArray | null;
+  for (const range of findContextualRanges(input)) {
+    const left = parseSpan(range.left);
+    const right = parseSpan(range.right);
+    if (left?.amount === undefined || right?.amount === undefined) continue;
 
-  while ((match = contextualRangeRegex.exec(input)) !== null) {
-    let rangeText = match[0];
-    const startIndex = match.index;
-    let endIndex = startIndex + rangeText.length;
+    // Read as "X - Y" so a magnitude or currency after Y also applies to X,
+    // exactly as parseMoney does ("between 1 and 2 million euros")
+    const whole = parseSpan(`${range.left} - ${range.right}`);
+    const [min, max, currency] = whole?.isRange
+      ? [whole.min, whole.max, whole.currency]
+      : [
+          Math.min(left.amount, right.amount),
+          Math.max(left.amount, right.amount),
+          left.currency ?? right.currency,
+        ];
 
-    // The lazy right side stops at the first space, so pull in "million" in "$2 million"
-    const magnitudeMatch = input.slice(endIndex).match(trailingMagnitudeRegex);
-    if (magnitudeMatch) {
-      rangeText += magnitudeMatch[0];
-      endIndex += magnitudeMatch[0].length;
-    }
-
-    const leftResult = parseSpan(match[1].trim());
-    const rightResult = parseSpan(
-      match[2].trim() + (magnitudeMatch ? magnitudeMatch[0] : "")
-    );
-    const leftParsed =
-      leftResult?.amount !== undefined
-        ? { value: leftResult.amount, currency: leftResult.currency }
-        : null;
-    const rightParsed =
-      rightResult?.amount !== undefined
-        ? { value: rightResult.amount, currency: rightResult.currency }
-        : null;
-
-    if (leftParsed && rightParsed) {
-      // Extend the match to include trailing currency words (e.g., "200 dollars")
-      const suffixMatch = input
-        .slice(endIndex)
-        .match(
-          /^(\s+(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))/i
-        );
-      if (suffixMatch) {
-        rangeText += suffixMatch[1];
-        endIndex += suffixMatch[1].length;
-      }
-
-      results.push({
-        type: "range",
-        raw: rangeText,
-        startIndex,
-        endIndex,
-        min: Math.min(leftParsed.value, rightParsed.value),
-        max: Math.max(leftParsed.value, rightParsed.value),
-        currency: leftParsed.currency ?? rightParsed.currency ?? undefined,
-        isRange: true,
-      });
-      processedRanges.push({ start: startIndex, end: endIndex });
-    }
+    results.push({
+      type: "range",
+      raw: input.slice(range.start, range.end),
+      startIndex: range.start,
+      endIndex: range.end,
+      min,
+      max,
+      currency,
+      isRange: true,
+    });
+    processedRanges.push({ start: range.start, end: range.end });
   }
 
   // Then, find all range expressions using parseRange

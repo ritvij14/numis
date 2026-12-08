@@ -3,7 +3,7 @@
 > **Auto-generated. Do not edit manually.**
 > Updated automatically after agent sessions via the shared `Stop` hook.
 > To regenerate manually: `bash scripts/generate-tree.sh`
-> Last generated: 2026-12-08 09:40:44 UTC
+> Last generated: 2026-12-08 10:52:32 UTC
 
 ---
 
@@ -194,7 +194,8 @@
 │   ├── parseMoneyRange.test.ts
 │   ├── parseMoneyRangeRightMagnitude.test.ts
 │   ├── property.test.ts
-│   └── regexPipeline.test.ts
+│   ├── regexPipeline.test.ts
+│   └── reviewFixes.test.ts
 ├── .DS_Store
 ├── .gitignore
 ├── .mcp.json -> .agents/mcp.json

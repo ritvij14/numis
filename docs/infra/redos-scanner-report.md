@@ -1,6 +1,6 @@
 # ReDoS Scanner Report — numis
 
-**Date:** 2026-12-08T10:08:20.303Z
+**Date:** 2026-12-08T11:33:28.142Z
 **Scanner:** safe-regex (static) + dynamic timeout (3000ms)
 **Inventory:** /Users/ritvij14/Desktop/Projects/numis/docs/infra/redos-inventory.md
 
@@ -97,7 +97,7 @@ new RegExp(`\\b(((?:a
 /\b(?:a|an|the|\d+(?:\.\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion)\s+(?:dollar|dollars|euro|euros|pound|pounds|yen|yuan|peso|pesos|rupee|rupees|franc|francs|krona|kronor|shekel|shekels|dinar|dinars|dirham|dirhams|[A-Z]{3})\s+(?:and\s+)?(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s+(?:cent|cents|penny|pennies|pence)\b/i
 ```
 - **safe-regex:** UNSAFE
-- **Dynamic worst time:** 0.35ms
+- **Dynamic worst time:** 0.22ms
 - **Worst payload:** long-a
 
 ### src/patterns/numericWordCombos.ts:74
@@ -121,7 +121,7 @@ new RegExp(`\\b(((?:a
 /\b(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+)\b/
 ```
 - **safe-regex:** UNSAFE
-- **Dynamic worst time:** 0.03ms
+- **Dynamic worst time:** 0.04ms
 - **Worst payload:** long-a
 
 ### src/patterns/ranges.ts:230
@@ -129,7 +129,7 @@ new RegExp(`\\b(((?:a
 /^\d{1,2},\d{2}(?:,\d{2})*,\d{3}(?:\.\d+)?$/
 ```
 - **safe-regex:** UNSAFE
-- **Dynamic worst time:** 0.02ms
+- **Dynamic worst time:** 0.15ms
 - **Worst payload:** long-a
 
 ### src/patterns/ranges.ts:318
@@ -137,7 +137,7 @@ new RegExp(`\\b(((?:a
 /\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|b|bn|billion)\b/i
 ```
 - **safe-regex:** UNSAFE
-- **Dynamic worst time:** 0.10ms
+- **Dynamic worst time:** 0.23ms
 - **Worst payload:** dollar-trail
 
 ### src/patterns/ranges.ts:328
@@ -161,7 +161,7 @@ new RegExp(`(?:(?<symbolBefore>${symbolPattern})\\s*(?<amountAfterSymbol>${numbe
 ```
 - **safe-regex:** UNSAFE
 - **Dynamic worst time:** 0.00ms
-- **Worst payload:** long-spaces
+- **Worst payload:** long-a
 
 ### src/patterns/regionalFormats.ts:250
 ```typescript
@@ -290,55 +290,55 @@ rangeSeparatorRegex.test(...)
 |---|------|------|------|------------|---------------|---------|
 | 2 | src/regexPipeline.ts | 196 | inline_literal | SAFE | 0.02ms | long-a |
 | 3 | src/regexPipeline.ts | 278 | literal | SAFE | 0.02ms | long-a |
-| 4 | src/regexPipeline.ts | 302 | literal | SAFE | 47.67ms | long-spaces |
+| 4 | src/regexPipeline.ts | 302 | literal | SAFE | 44.53ms | long-spaces |
 | 5 | src/regexPipeline.ts | 338 | inline_literal | SAFE | 0.02ms | long-a |
 | 6 | src/regexPipeline.ts | 353 | inline_literal | SAFE | 0.02ms | long-a |
 | 7 | src/regexPipeline.ts | 395 | inline_literal | SAFE | 0.01ms | long-a |
-| 9 | src/regexPipeline.ts | 481 | literal | SAFE | 0.16ms | long-a |
-| 12 | src/patterns/abbreviations.ts | 94 | inline_literal | SAFE | 0.00ms | long-a |
+| 9 | src/regexPipeline.ts | 481 | literal | SAFE | 0.53ms | long-a |
+| 12 | src/patterns/abbreviations.ts | 94 | inline_literal | SAFE | 0.00ms | padded |
 | 13 | src/patterns/contextualPhrases.ts | 36 | inline_literal | SAFE | 0.01ms | long-a |
-| 16 | src/patterns/contextualPhrases.ts | 81 | inline_literal | SAFE | 0.08ms | long-a |
+| 16 | src/patterns/contextualPhrases.ts | 81 | inline_literal | SAFE | 0.10ms | dollar-trail |
 | 17 | src/patterns/contextualPhrases.ts | 125 | inline_literal | SAFE | 0.01ms | long-a |
 | 27 | src/patterns/minorUnitsOnly.ts | 40 | inline_literal | SAFE | 0.01ms | long-spaces |
-| 29 | src/patterns/minorUnitsOnly.ts | 169 | RegExp_constructor | SAFE | 0.01ms | long-a |
+| 29 | src/patterns/minorUnitsOnly.ts | 169 | RegExp_constructor | SAFE | 0.02ms | long-a |
 | 32 | src/patterns/negativeNumbers.ts | 33 | literal | SAFE | 0.01ms | long-a |
 | 33 | src/patterns/negativeNumbers.ts | 51 | literal | SAFE | 0.02ms | long-a |
 | 34 | src/patterns/negativeNumbers.ts | 73 | literal | SAFE | 0.01ms | long-a |
 | 35 | src/patterns/negativeNumbers.ts | 83 | literal | SAFE | 0.11ms | nested-periods |
-| 36 | src/patterns/numericWordCombos.ts | 44 | inline_literal | SAFE | 0.00ms | padded |
+| 36 | src/patterns/numericWordCombos.ts | 44 | inline_literal | SAFE | 0.01ms | long-spaces |
 | 39 | src/patterns/numericWordCombos.ts | 109 | RegExp_constructor | SAFE | 0.02ms | long-a |
-| 42 | src/patterns/plainNumbers.ts | 35 | literal | SAFE | 0.00ms | long-digits |
-| 43 | src/patterns/plainNumbers.ts | 65 | literal | SAFE | 0.02ms | long-a |
-| 44 | src/patterns/ranges.ts | 43 | literal | SAFE | 48.32ms | long-spaces |
+| 42 | src/patterns/plainNumbers.ts | 35 | literal | SAFE | 0.03ms | ambiguous-sep |
+| 43 | src/patterns/plainNumbers.ts | 65 | literal | SAFE | 0.01ms | long-a |
+| 44 | src/patterns/ranges.ts | 43 | literal | SAFE | 43.89ms | long-spaces |
 | 45 | src/patterns/ranges.ts | 49 | literal | SAFE | 0.00ms | repeated-word |
-| 46 | src/patterns/ranges.ts | 69 | inline_literal | SAFE | 0.13ms | mixed-format |
+| 46 | src/patterns/ranges.ts | 69 | inline_literal | SAFE | 0.13ms | ambiguous-sep |
 | 47 | src/patterns/ranges.ts | 72 | inline_literal | SAFE | 0.01ms | long-a |
 | 48 | src/patterns/ranges.ts | 91 | inline_literal | SAFE | 0.02ms | long-a |
-| 50 | src/patterns/ranges.ts | 202 | inline_literal | SAFE | 0.09ms | long-a |
+| 50 | src/patterns/ranges.ts | 202 | inline_literal | SAFE | 0.18ms | long-a |
 | 54 | src/patterns/ranges.ts | 379 | inline_literal | SAFE | 0.01ms | long-a |
 | 55 | src/patterns/ranges.ts | 408 | inline_literal | SAFE | 0.01ms | long-a |
 | 56 | src/patterns/ranges.ts | 418 | inline_literal | SAFE | 0.01ms | long-a |
-| 57 | src/patterns/ranges.ts | 437 | inline_literal | SAFE | 35.87ms | long-spaces |
-| 58 | src/patterns/ranges.ts | 447 | inline_literal | SAFE | 48.57ms | long-spaces |
+| 57 | src/patterns/ranges.ts | 437 | inline_literal | SAFE | 86.32ms | long-spaces |
+| 58 | src/patterns/ranges.ts | 447 | inline_literal | SAFE | 40.31ms | long-spaces |
 | 59 | src/patterns/ranges.ts | 693 | inline_literal | SAFE | 0.01ms | long-spaces |
-| 60 | src/patterns/ranges.ts | 757 | inline_literal | SAFE | 0.02ms | long-a |
+| 60 | src/patterns/ranges.ts | 757 | inline_literal | SAFE | 0.03ms | long-a |
 | 61 | src/patterns/regionalFormats.ts | 64 | inline_literal | SAFE | 0.02ms | long-a |
-| 62 | src/patterns/regionalFormats.ts | 71 | inline_literal | SAFE | 0.02ms | long-a |
+| 62 | src/patterns/regionalFormats.ts | 71 | inline_literal | SAFE | 0.03ms | mixed-format |
 | 66 | src/patterns/regionalFormats.ts | 120 | inline_literal | SAFE | 0.01ms | long-a |
 | 67 | src/patterns/regionalFormats.ts | 156 | inline_literal | SAFE | 0.02ms | ambiguous-sep |
-| 68 | src/patterns/regionalFormats.ts | 167 | inline_literal | SAFE | 0.00ms | ambiguous-sep |
+| 68 | src/patterns/regionalFormats.ts | 167 | inline_literal | SAFE | 0.00ms | dollar-trail |
 | 69 | src/patterns/regionalFormats.ts | 185 | inline_literal | SAFE | 0.00ms | padded |
 | 70 | src/patterns/regionalFormats.ts | 193 | inline_literal | SAFE | 0.02ms | nested-periods |
 | 72 | src/patterns/regionalFormats.ts | 249 | inline_literal | SAFE | 0.01ms | long-a |
 | 75 | src/patterns/slangTerms.ts | 48 | inline_literal | SAFE | 0.01ms | long-spaces |
-| 77 | src/patterns/slangTerms.ts | 154 | RegExp_constructor | SAFE | 0.01ms | dollar-trail |
+| 77 | src/patterns/slangTerms.ts | 154 | RegExp_constructor | SAFE | 0.01ms | repeated-word |
 | 79 | src/patterns/symbols.ts | 373 | inline_literal | SAFE | 0.00ms | repeated-word |
-| 82 | src/patterns/symbols.ts | 423 | inline_literal | SAFE | 0.00ms | repeated-word |
-| 83 | src/patterns/wordedNumbers.ts | 123 | inline_literal | SAFE | 0.14ms | nested-periods |
+| 82 | src/patterns/symbols.ts | 423 | inline_literal | SAFE | 0.00ms | padded |
+| 83 | src/patterns/wordedNumbers.ts | 123 | inline_literal | SAFE | 0.15ms | nested-periods |
 | 84 | src/patterns/wordedNumbers.ts | 126 | inline_literal | SAFE | 0.02ms | long-a |
 | 85 | src/patterns/wordedNumbers.ts | 138 | inline_literal | SAFE | 0.01ms | long-spaces |
 | 87 | src/patterns/wordedNumbers.ts | 386 | RegExp_constructor | SAFE | 0.01ms | repeated-word |
-| 89 | src/patterns/wordedNumbers.ts | 411 | RegExp_constructor | SAFE | 0.01ms | mixed-format |
+| 89 | src/patterns/wordedNumbers.ts | 411 | RegExp_constructor | SAFE | 0.01ms | symbol-bomb |
 
 ---
 *Generated by scripts/redos-scanner.cjs*
