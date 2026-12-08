@@ -19,3 +19,6 @@
 - `"between five and two hundred dollars"` = 5–200 USD (was 2–5 or 700).
 - `parseMoney("between 1 and 2 TOP")` and `"5 - 10 Toronto dollars"` are ranges: "to" inside a word no longer splits a range.
 - `parseAll("€10,50 - €20,00")` and `"$1 - 3 million"` are ranges (10.50–20.00 EUR, 1M–3M USD).
+- A minus sign inside brackets counts: `"(-$50)"` = -50 (brackets alone do not).
+- `parseAll("$1m - $2m")` keeps USD; `parseAll("$1 - 2 grand")` = 1,000–2,000 like `parseMoney`; `"$1 to 2 trillion"` = 1T–2T.
+- `"between ten and twenty-five cents"` = 0.10–0.25 USD.

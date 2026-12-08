@@ -13,32 +13,32 @@ Regexes built at runtime are checked through the public API in `test/redosPublic
 
 | # | Line | Type | Raw Pattern / Constructor | Name |
 |---|------|------|---------------------------|------|
-| 1 | 105 | literal | `/(?:^|\s)([-−–—]|(?:minus|negative)\s+)$/i` | SIGN_BEFORE_AMOUNT |
-| 2 | 110 | RegExp_constructor | `RegExp(<built at runtime>)` | HAS_MAGNITUDE |
-| 3 | 169 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
-| 4 | 189 | literal | `/\b([A-Z]{3})(?:\s*)(\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?:\s*)(?:-|–|—|to|through)(?:\s*)(\1)(?:\s*)(\d+(?:,\d{3})*(?:\.\d+)?|\d+)/gi` | regex |
-| 5 | 209 | literal | `/\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s*)(?:-|–|—|to|through)(?:\s*)(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/gi` | regex |
-| 6 | 230 | literal | `/\b(\d+(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s+(?:dollars?|euros?|pounds?|dirhams?|rupees?| francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))?\b/gi` | regex |
-| 7 | 250 | literal | `/\b(?:between|from|range\s+of)\s*([$€£¥₹]|\b[A-Z]{3}\b|\d+(?:\s*\w+)?)(?:\s*)(?:-|–|—|to|through|and)\s*(?:\1|\d+(?:\s*\w+)?|[\w\s]+?dollars?|[\w\s]+?euros?|[\w\s]+?pounds?)\b/gi` | regex |
-| 8 | 272 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
-| 9 | 283 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
-| 10 | 301 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
-| 11 | 315 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
-| 12 | 328 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
-| 13 | 339 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
-| 14 | 350 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
-| 15 | 458 | literal | `/(?:^|(?<=\s))(?:[-−–—]|minus\s+|negative\s+)\s*(?:[$€£¥₹₽₩₺₣₱₦₴₸₫₪]\s*(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?![.,']\d)|(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)\s*(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))\b/gi` | negativeSingleRegex |
-| 16 | 470 | literal | `/^minus\b/i` | isMinusWord |
-| 17 | 471 | literal | `/^negative\b/i` | isNegativeWord |
-| 18 | 476 | literal | `/^minus\s+/i` | in parseAll() |
-| 19 | 478 | literal | `/^negative\s+/i` | in parseAll() |
-| 20 | 480 | literal | `/^[-−–—]\s*/` | in parseAll() |
-| 21 | 503 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
-| 22 | 594 | RegExp_constructor | `RegExp(<built at runtime>)` | rangeWithSymbolRegex |
-| 23 | 622 | literal | `/\b([A-Z]{3})\s+(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*\1\s+(\d+(?:,\d{3})*(?:\.\d+)?)/gi` | isoCodeRangeRegex |
-| 24 | 651 | literal | `/\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s*)(?:-|–|—|to|through)(?:\s*)(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/gi` | magnitudeBothSidesRegex |
-| 25 | 679 | literal | `/\b(\d+(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s+(?:dollars?|euros?|pounds?|dirhams?|rupees?| francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))?\b/gi` | magnitudeRightOnlyRegex |
-| 26 | 705 | literal | `/\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*(\d+(?:,\d{3})*(?:\.\d+)?)\b/g` | plainNumberRangeRegex |
+| 1 | 106 | literal | `/(?:^|[\s(])([-−–—]|(?:minus|negative)\s+)$/i` | SIGN_BEFORE_AMOUNT |
+| 2 | 111 | RegExp_constructor | `RegExp(<built at runtime>)` | HAS_MAGNITUDE |
+| 3 | 171 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
+| 4 | 191 | literal | `/\b([A-Z]{3})(?:\s*)(\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?:\s*)(?:-|–|—|to|through)(?:\s*)(\1)(?:\s*)(\d+(?:,\d{3})*(?:\.\d+)?|\d+)/gi` | regex |
+| 5 | 211 | literal | `/\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s*)(?:-|–|—|to|through)(?:\s*)(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/gi` | regex |
+| 6 | 232 | literal | `/\b(\d+(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s+(?:dollars?|euros?|pounds?|dirhams?|rupees?| francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))?\b/gi` | regex |
+| 7 | 252 | literal | `/\b(?:between|from|range\s+of)\s*([$€£¥₹]|\b[A-Z]{3}\b|\d+(?:\s*\w+)?)(?:\s*)(?:-|–|—|to|through|and)\s*(?:\1|\d+(?:\s*\w+)?|[\w\s]+?dollars?|[\w\s]+?euros?|[\w\s]+?pounds?)\b/gi` | regex |
+| 8 | 274 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
+| 9 | 285 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
+| 10 | 303 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
+| 11 | 317 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
+| 12 | 330 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
+| 13 | 341 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
+| 14 | 352 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
+| 15 | 460 | literal | `/(?:^|(?<=[\s(]))(?:[-−–—]|minus\s+|negative\s+)\s*(?:[$€£¥₹₽₩₺₣₱₦₴₸₫₪]\s*(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)(?![.,']\d)|(?:\d+(?:,\d{3})*(?:\.\d+)?|\d+)\s*(?:dollars?|euros?|pounds?|cents?|bucks?|quid|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))\b/gi` | negativeSingleRegex |
+| 16 | 472 | literal | `/^minus\b/i` | isMinusWord |
+| 17 | 473 | literal | `/^negative\b/i` | isNegativeWord |
+| 18 | 478 | literal | `/^minus\s+/i` | in parseAll() |
+| 19 | 480 | literal | `/^negative\s+/i` | in parseAll() |
+| 20 | 482 | literal | `/^[-−–—]\s*/` | in parseAll() |
+| 21 | 505 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
+| 22 | 596 | RegExp_constructor | `RegExp(<built at runtime>)` | rangeWithSymbolRegex |
+| 23 | 624 | literal | `/\b([A-Z]{3})\s+(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*\1\s+(\d+(?:,\d{3})*(?:\.\d+)?)/gi` | isoCodeRangeRegex |
+| 24 | 653 | literal | `/\b(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s*)(?:-|–|—|to|through)(?:\s*)(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)\b/gi` | magnitudeBothSidesRegex |
+| 25 | 681 | literal | `/\b(\d+(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*(\d+(?:\.\d+)?)\s*(k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln)(?:\s+(?:dollars?|euros?|pounds?|dirhams?|rupees?| francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw))?\b/gi` | magnitudeRightOnlyRegex |
+| 26 | 707 | literal | `/\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:-|–|—|to|through)\s*(\d+(?:,\d{3})*(?:\.\d+)?)\b/g` | plainNumberRangeRegex |
 
 ## 3. src/patterns/abbreviations.ts
 
@@ -72,8 +72,7 @@ Regexes built at runtime are checked through the public API in `test/redosPublic
 
 | # | Line | Type | Raw Pattern / Constructor | Name |
 |---|------|------|---------------------------|------|
-| 1 | 27 | literal | `/^(?:[-−–—]|minus\b|negative\b)\s*/i` | prefixPattern |
-| 2 | 49 | literal | `/^(?:[-−–—]|minus\b|negative\b)\s*/i` | in hasNegativePrefix() |
+| 1 | 24 | literal | `/^\(?\s*(?:[-−–—]|minus\b|negative\b)\s*/i` | NEGATIVE_PREFIX |
 
 ## 7. src/patterns/numbersWithSeparators.ts
 
@@ -112,22 +111,23 @@ Regexes built at runtime are checked through the public API in `test/redosPublic
 | 7 | 103 | RegExp_constructor | `RegExp(<built at runtime>)` | TRAILING_CURRENCY |
 | 8 | 104 | RegExp_constructor | `RegExp(<built at runtime>)` | TRAILING_CURRENCY |
 | 9 | 110 | RegExp_constructor | `RegExp(<built at runtime>)` | regex |
-| 10 | 137 | RegExp_constructor | `RegExp(<built at runtime>)` | MINOR_UNIT_RANGE |
-| 11 | 156 | literal | `/^<|>\s*/i` | comparisonOperatorRegex |
-| 12 | 176 | literal | `/^</` | in detectComparisonOperator() |
-| 13 | 179 | literal | `/^>/` | in detectComparisonOperator() |
-| 14 | 198 | literal | `/^(<|>)(\s*)(.+)/` | operatorMatch |
-| 15 | 270 | literal | `/\b\d+(?:\.\d+)?\s*(?:k|thousand|m|mn|million|mil|mill|mln|mio|b|bn|billion|bil|bln|grands?|fivers?|tenners?)\b/i` | NUMBER_WITH_MULTIPLIER |
-| 16 | 279 | literal | `/^\d+(?:\.\d+)?/` | secondNumber |
-| 17 | 329 | literal | `/(\b(hundred|thousand|million|billion|trillion|k|m|b|mil|mill|mln|mio|bil|bln)\b|dollars?|euros?|pounds?|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw)/i` | hasMagnitudeOrCurrency |
-| 18 | 341 | literal | `/(\b(hundred|thousand|million|billion|trillion|k|m|b|mil|mill|mln|mio|bil|bln)\b|dollars?|euros?|pounds?|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw)/i` | hasMagnitudeOrCurrency |
-| 19 | 519 | literal | `/^([a-z]{3})\s+/` | currencyCodeMatch |
-| 20 | 529 | literal | `/^([^\w\s]+)\s*/` | symbolMatch |
-| 21 | 550 | literal | `/ ([a-z]{3})$/` | currencyCodeMatch |
-| 22 | 560 | literal | `/ (dollars?|euros?|pounds?|cents?)$/` | currencyWordMatch |
-| 23 | 659 | literal | `/\d\s+(?:thousand|million|billion|trillion|mn|bn|mill|mil|mln|mio|bil|bln)\b/i` | SPACED_MAGNITUDE_REGEX |
-| 24 | 879 | literal | `/\s+/` | tokens |
-| 25 | 883 | literal | `/[^a-z]/g` | cleanToken |
+| 10 | 139 | RegExp_constructor | `RegExp(<built at runtime>)` | MINOR_UNIT_RANGE |
+| 11 | 158 | literal | `/^<|>\s*/i` | comparisonOperatorRegex |
+| 12 | 178 | literal | `/^</` | in detectComparisonOperator() |
+| 13 | 181 | literal | `/^>/` | in detectComparisonOperator() |
+| 14 | 200 | literal | `/^(<|>)(\s*)(.+)/` | operatorMatch |
+| 15 | 271 | RegExp_constructor | `RegExp(<built at runtime>)` | STARTS_WITH_SYMBOL |
+| 16 | 273 | RegExp_constructor | `RegExp(<built at runtime>)` | NUMBER_WITH_MULTIPLIER |
+| 17 | 286 | literal | `/^\d+(?:\.\d+)?/` | secondNumber |
+| 18 | 336 | literal | `/(\b(hundred|thousand|million|billion|trillion|k|m|b|mil|mill|mln|mio|bil|bln)\b|dollars?|euros?|pounds?|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw)/i` | hasMagnitudeOrCurrency |
+| 19 | 348 | literal | `/(\b(hundred|thousand|million|billion|trillion|k|m|b|mil|mill|mln|mio|bil|bln)\b|dollars?|euros?|pounds?|dirhams?|rupees?|francs?|yen|yuan|usd|eur|gbp|chf|inr|cny|jpy|krw)/i` | hasMagnitudeOrCurrency |
+| 20 | 526 | literal | `/^([a-z]{3})\s+/` | currencyCodeMatch |
+| 21 | 536 | literal | `/^([^\w\s]+)\s*/` | symbolMatch |
+| 22 | 557 | literal | `/ ([a-z]{3})$/` | currencyCodeMatch |
+| 23 | 567 | literal | `/ (dollars?|euros?|pounds?|cents?)$/` | currencyWordMatch |
+| 24 | 666 | literal | `/\d\s+(?:thousand|million|billion|trillion|mn|bn|mill|mil|mln|mio|bil|bln)\b/i` | SPACED_MAGNITUDE_REGEX |
+| 25 | 891 | literal | `/\s+/` | tokens |
+| 26 | 895 | literal | `/[^a-z]/g` | cleanToken |
 
 ## 11. src/patterns/regionalFormats.ts
 

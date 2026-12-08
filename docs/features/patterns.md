@@ -289,7 +289,11 @@ The first five range types are found by `findRangeMatches()` and the `between/fr
 - A worded second amount is read in full (`between five and two hundred dollars` = 5–200 USD).
 - `spreadMultiplier()` in `ranges.ts`: a magnitude or `grand`/`fiver`/`tenner` after the second number also multiplies the first, unless the first has its own or would become the larger one (`5 to 10 grand` = 5,000–10,000, `900 to 2 grand` = 900–2,000, `$500 to 2 million` = 500–2,000,000). Both numbers must be digits.
 - `rangeSeparatorRegex`: `to`/`through` do not split inside words (`TOP`, `Toronto`) but may touch digits (`10to20`).
-- `parseAll` symbol ranges share `SYMBOL_RANGE`, which reads European/Swiss numbers and a magnitude on each side (`€10,50 - €20,00`, `$1 - 3 million`).
+- `parseAll` symbol ranges share `SYMBOL_RANGE`, which reads European/Swiss numbers, a magnitude on each side and `grand`/`fiver`/`tenner` after the second number (`€10,50 - €20,00`, `$1 - 3 million`, `$1 - 2 grand`).
+- A second amount with its own symbol is complete, so its multiplier does not spread: `$100 to $500k` = 100–500,000 (and so `$1 to $3 million` = 1–3,000,000).
+- A minus sign may follow an opening bracket (`(-$50)` = -50); the bracket itself is never a sign.
+- `parseSingleValue` keeps a leading symbol on magnitude amounts (`$1m` is USD); a trailing `k` is not read as the kyat symbol.
+- Cents ranges accept up to six words per side (`between ten and twenty-five cents`). Minor units of 100 or more are rejected by `minorUnitsOnly`, so `between five and two hundred cents` is not a cents range.
 - In `parseAll`, a `-`, `−`, `–`, `—`, `minus` or `negative` right before the amount makes it negative (`–€5,50` = -5.5). Brackets do not (`(€50)` = 50) in either function.
 - `matchRange(input, defaultCurrency?)` reads minor-unit ranges (`5 to 10 cents` = 0.05–0.10 USD, or the default currency).
 - Number words and magnitudes join into one amount, bare digits do not (`1 2 dollars` is `2 dollars`).

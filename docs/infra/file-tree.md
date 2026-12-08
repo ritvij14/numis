@@ -3,7 +3,7 @@
 > **Auto-generated. Do not edit manually.**
 > Updated automatically after agent sessions via the shared `Stop` hook.
 > To regenerate manually: `bash scripts/generate-tree.sh`
-> Last generated: 2026-12-08 13:44:53 UTC
+> Last generated: 2026-12-08 14:31:44 UTC
 
 ---
 
@@ -200,7 +200,9 @@
 │   ├── regexPipeline.test.ts
 │   ├── reviewFixes.test.ts
 │   ├── reviewRound2.test.ts
-│   └── reviewRound3.test.ts
+│   ├── reviewRound3.test.ts
+│   ├── reviewRound4.test.ts
+│   └── reviewRound5.test.ts
 ├── .DS_Store
 ├── .gitignore
 ├── .mcp.json -> .agents/mcp.json
