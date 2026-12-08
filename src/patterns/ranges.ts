@@ -94,7 +94,7 @@ const TRAILING_UNIT_WORDS = [...CURRENCY_WORDS, ...SLANG_WORDS, ...MINOR_UNIT_WO
 );
 const TRAILING_CURRENCY = [
   new RegExp(String.raw`^\s+(?:${TRAILING_UNIT_WORDS.join("|")})\b`, "i"),
-  /^\s+[A-Z]{3}\b/,
+  new RegExp(String.raw`^\s+${ISO_CODE}`),
   new RegExp(String.raw`^\s*${CURRENCY_SYMBOL}(?!\s*\d)`),
 ];
 
@@ -111,9 +111,7 @@ export function findContextualRanges(input: string): ContextualRangeMatch[] {
       right += magnitude;
       end += magnitude.length;
     }
-    const currency = TRAILING_CURRENCY.map((tail) => input.slice(end).match(tail)?.[0]).find(
-      (text) => text && (!/^\s+[A-Z]{3}$/.test(text) || isValidCurrencyCode(text.trim()))
-    );
+    const currency = TRAILING_CURRENCY.map((tail) => input.slice(end).match(tail)?.[0]).find(Boolean);
     if (currency) {
       right += currency;
       end += currency.length;
