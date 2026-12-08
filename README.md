@@ -1,8 +1,14 @@
 # numis
 
-[![npm version](https://img.shields.io/npm/v/numis.svg)](https://www.npmjs.com/package/numis)
+[![npm version](https://img.shields.io/npm/v/numis.svg)](https://www.npmjs.com/package/numis) [![npm downloads](https://img.shields.io/npm/dw/numis.svg)](https://www.npmjs.com/package/numis)
 
 Natural-language parser for monetary values. Extract money from text like a human would read it.
+
+Like [chrono-node](https://github.com/wanasit/chrono), but for money. numis turns text like "half a million dollars", "€1.234,56" or "$10-$20" into structured data, which is useful when you're pulling prices out of spreadsheets, documents or user input.
+
+**[Try it live →](https://numis.ritvij.dev)**: paste any text and watch it get parsed.
+
+![numis demo](./assets/demo.gif)
 
 ---
 
@@ -22,13 +28,6 @@ parseMoney("$12.50");
 **Works in:**
 - Node.js >= 18 (tested on 22.x)
 - Modern browsers (ESM and CJS)
-
----
-
-## Requirements
-
-- Node.js >= 18 (tested on 22.x)
-- npm >= 9
 
 ---
 
@@ -337,16 +336,6 @@ Use clear formats: `$1,500.00` or `€1.500,00`.
 ## Demo
 
 Try it live: [https://numis.ritvij.dev](https://numis.ritvij.dev)
-
-The demo site is a Vite + React SPA optimized for search engine and AI crawler visibility:
-
-- **Structured data** — JSON-LD schema for `SoftwareApplication` and `WebSite` (Google Rich Results compatible)
-- **Open Graph / Twitter Cards** — Social sharing previews with title, description, and OG image
-- **`<noscript>` fallback** — Full documentation content embedded as static HTML for crawlers without JavaScript
-- **`robots.txt`** — Explicit `Allow` directives for AI crawlers (GPTBot, ClaudeBot, PerplexityBot)
-- **`llms.txt`** — Attribution file for LLM ingestion
-- **Preload hints** — `dns-prefetch` and `modulepreload` for faster loading
-- **Build-time injection** — `scripts/inject-noscript.cjs` keeps the `<noscript>` block in sync with the React documentation component automatically
 
 ---
 
